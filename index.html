@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeedFrog</title>
+<meta name="claude:search" content="Three-page site (home, atlas, story) for SeedFrog, a global plant seed shop guided by an explorer frog mascot: glass jars that each hold the signature plant of one place. A real-time 3D glass jar switches with arrow buttons between four featured plants, with a toggle to see it grown or as it arrives by mail (Furano lavender, Dutch tulip, Sonoran saguaro, West Lake lotus) while the page turns into their landscapes. Below is an atlas of 60 plants from around the world with region filters, search and detail cards, a short animated seed-to-bloom film for every plant, a company story page, and a slide-out bag with sets-of-four savings, SeedFrog merch and free gifts at $50 and $100.">
+<link rel="icon" href="img/appicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Work+Sans:ital,wght@0,400;0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a calm, cinematic travel poster for people who keep plants
+   IDEA a glass specimen jar from a botanical collection: one place, growing on your windowsill
+   PICTURE the live 3D glass jar with the plant visible inside, spinning with scroll while the page becomes that plant's home landscape
+   COLOUR SeedFrog brand palette (frog green #A8C65D, forest #52643A, seed brown #96704B, cream #F8EEDB, khaki #D9B77C, petal pink #EBA58C) over soft mist grounds per place (lilac, pale sky, sand, jade), deep green-black ink, plant colors softened to match
+   TYPE Big Shoulders Display (condensed specimen labels) + Work Sans
+   LAYOUT laptop: copy left, jar centre, switch right, landscape across the bottom; phone: jar top, copy card below; atlas is a filterable grid */
+:root{color-scheme:light;--ink:#52643a;--paper:#f8eedb;--bg:#e7e2ec;--fg:#52643a;--line:#e6d5b2;--frog:#a8c65d;--seed:#96704b;--seed-t:#76532f;--ink-d:#2b361c;--khaki:#d9b77c;--petal:#eba58c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.01em;line-height:.98;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.band{padding:clamp(44px,6vw,96px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;height:72px;padding:0 max(4vw,16px);color:var(--ink);background:rgba(248,238,219,.97);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(82,100,58,.04)}
+.logo{display:block;line-height:0}
+.logo img{height:46px;width:auto}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{border:1.5px solid currentColor;background:transparent;border-radius:999px;padding:8px 16px;font-weight:500;font-size:14px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;gap:6px;transition:background .2s}
+.pill:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.pill.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.count{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:700}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.pill[aria-current=page]{background:var(--frog);color:var(--ink-d);border-color:var(--ink)}
+.cartbtn{position:relative;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;display:grid;place-items:center;padding:0}
+.cartbtn img{width:28px;height:auto}
+.pill img{height:20px;width:auto;margin-left:-4px}
+@media(max-width:600px){.nav .pill{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}.nav .pill img{margin:0;height:22px}.nav .pill .pt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.pills{gap:6px;flex-wrap:nowrap}}
+.cartbtn .count{position:absolute;top:-6px;right:-6px;border:1.5px solid var(--ink);background:#a8c65d}
+.cartbtn.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.18)}}
+.promo{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:var(--ink);color:var(--paper);font-size:14px;padding:6px 16px;min-height:40px;text-align:center}
+.promo img{height:26px;width:auto}
+.promo i{font-style:normal;opacity:.6;margin:0 6px}
+@media(max-width:600px){.promo img,.promo i{display:none}.promo{font-size:13px;gap:2px 10px}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);border-radius:999px;padding:10px 10px 10px 20px;display:flex;gap:12px;align-items:center;font-size:14px;z-index:40;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast img{width:44px;height:auto;margin-left:-14px;background:var(--paper);border-radius:12px;padding:2px}
+.toast button{border:0;background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;min-height:36px;white-space:nowrap;flex:none}
+.toast>span{flex:1 1 auto;min-width:0}
+.toast img{flex:none}
+.view[hidden]{display:none}
+.view.sub>section:first-child{padding-top:clamp(40px,6vw,88px)}
+
+@media(max-width:430px){.logo img{height:34px}}
+</style>
+<a class="skip" href="#home" id="skip">Skip to content</a>
+<aside class="promo" aria-label="Free gifts"><img src="img/m-tote.webp" alt="" width="648" height="951"><span>Free SeedFrog tote on orders over <b>$50</b></span><i aria-hidden="true">·</i><img src="img/m-mug.webp" alt="" width="723" height="674"><span>Free mug on orders over <b>$100</b></span></aside>
+<nav class="nav" id="nav" aria-label="Main">
+  <a class="logo" href="#home" aria-label="SeedFrog home"><img src="img/logo.webp" alt="SeedFrog" width="1337" height="557"></a>
+  <div class="pills">
+    <a class="pill" href="#home" data-nav="home"><img src="img/i-home.png" alt="" width="40" height="30"><span class="pt">Home</span></a>
+    <a class="pill" href="#atlas" data-nav="atlas"><img src="img/i-plant.png" alt="" width="40" height="30"><span class="pt">The atlas</span></a>
+    <a class="pill" href="#story" data-nav="story"><img src="img/i-book.png" alt="" width="40" height="30"><span class="pt">Our story</span></a>
+    <button class="cartbtn" id="cartBtn" aria-label="Open your bag"><img src="img/i-cart.png" alt="" width="40" height="30"><span class="count" id="navCount">0</span></button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<style>
+#stage{position:relative}
+.sticky{position:relative;height:calc(100vh - 72px);height:calc(100svh - 72px);min-height:560px;overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.scene g.set{transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1);transform-box:view-box;transform-origin:50% 100%}
+.scene g.set.off{opacity:0;transform:translateY(40px)}
+#fx,#gl{position:absolute;inset:0;width:100%;height:100%}
+#fx{pointer-events:none}
+#gl{touch-action:pan-y;cursor:grab}
+#gl:active{cursor:grabbing}
+.copy{position:absolute;left:max(4vw,16px);top:47%;transform:translateY(-50%);width:min(400px,36vw);z-index:5;color:var(--ink);background:rgba(248,238,219,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid rgba(82,100,58,.18);border-radius:24px;padding:22px 24px 20px;box-shadow:0 18px 40px -24px rgba(52,64,36,.45)}
+.copy .k{display:grid}
+.copy .k>div{grid-area:1/1;transition:opacity .45s,transform .45s}
+.copy .k>div.off{opacity:0;transform:translateY(16px);pointer-events:none;visibility:hidden}
+.copy small{display:block;font-weight:700;font-size:14px;margin-bottom:10px}
+.copy h1{font-size:clamp(44px,4.8vw,76px);text-transform:uppercase}
+.copy .lat{font-style:italic;font-weight:500}
+.copy p{margin:12px 0 18px;font-size:17px}
+.tip{display:flex;align-items:center;gap:10px;margin:-6px 0 16px;background:rgba(168,198,93,.22);color:var(--ink);border-radius:16px;padding:6px 14px 6px 6px;font-size:14px;line-height:1.35;max-width:340px}
+.tip img{width:52px;height:auto;flex:none}
+.tip b{display:block;font-size:12px}
+@media(max-width:860px){.tip{display:none}}
+.copy p.ship{font-size:14px;margin:-8px 0 16px;padding-left:12px;border-left:2px solid currentColor}
+.mode{position:absolute;left:calc(50% + var(--jarx,0px));top:18px;transform:translateX(-50%);display:flex;border:1.5px solid var(--ink);border-radius:999px;background:var(--paper);padding:3px;z-index:6}
+.mode button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:500;min-height:38px;color:var(--ink);white-space:nowrap}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.price{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:10px}
+.price .add,.price .watch{width:100%;padding:0 12px;height:44px;min-height:44px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:700;border-radius:999px;border:1.5px solid var(--ink)}
+.watch svg{width:11px;height:11px;flex:none}
+.price b{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:30px;white-space:nowrap}
+.add{border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 18px;font-weight:700;font-size:14px;min-height:44px}
+.add[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.side{position:absolute;right:max(4vw,16px);top:52%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:5}
+.dot{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 16px 6px 6px;font-weight:500;font-size:14px;min-height:44px;text-align:left;transition:transform .15s}
+.dot i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:var(--paper);color:var(--ink-d);box-shadow:inset 0 0 0 5px var(--c)}
+.dot[aria-current=true]{background:var(--ink);color:var(--paper)}
+.dot:hover{transform:translateX(-3px)}
+.ctrl{position:absolute;left:calc(50% + var(--jarx,0px));bottom:max(3vh,18px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;z-index:5}
+.arrow{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-size:20px;display:grid;place-items:center}
+.tag{background:var(--ink);color:var(--paper);border-radius:999px;padding:10px 20px;font-weight:500;white-space:nowrap;min-width:180px;text-align:center}
+.fallback{display:none;position:absolute;left:calc(50% + var(--jarx,0px));transform:scale(var(--jars,1));top:44%;width:180px;height:240px;margin:-120px 0 0 -90px;z-index:2}
+@media(min-width:861px) and (max-width:1080px){.copy{width:min(340px,38vw);padding:18px 20px}.price{grid-template-columns:1fr 1fr;row-gap:12px}.price b{grid-column:1/-1}}
+@media(min-width:861px) and (max-height:780px){.tip{display:none}.copy h1{font-size:clamp(40px,4.4vw,64px)}.copy p{margin:8px 0 12px;font-size:16px}}
+@media(min-width:861px) and (max-height:640px){.copy .k>div>p:not(.ship){display:none}.copy{top:50%}}
+@media(max-width:860px){
+ .copy{left:max(5vw,16px);right:max(5vw,16px);top:auto;bottom:92px;transform:none;width:auto;background:var(--paper);color:var(--ink);border-radius:20px;padding:14px 18px}
+ .copy h1{font-size:42px}.copy p{font-size:15px;margin:6px 0 10px}.copy small{margin-bottom:4px}
+ .side{flex-direction:row;top:12px;right:auto;left:50%;transform:translateX(-50%)}
+ .dot{padding:6px;gap:0}.dot span{display:none}
+}
+@media(max-width:860px) and (max-height:700px){.copy p{display:none}}
+@media(max-width:600px){.copy .k>div>p{display:none}.copy h1{font-size:36px}.copy{bottom:84px;padding:12px 16px}.price b{font-size:24px}.price{gap:8px}.price .add,.price .watch{font-size:13px;padding:0 8px}}
+@media(max-width:860px){.mode{top:66px}.copy p.ship{display:none}}
+</style>
+<main class="view" id="home">
+<section id="stage" aria-label="Featured jars">
+  <div class="sticky" id="top">
+    <svg class="scene" id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <svg class="fallback" id="fb" viewBox="0 0 100 120" aria-hidden="true"></svg>
+    <canvas id="gl" aria-label="3D glass jar you can drag to spin"></canvas>
+    <div class="mode" role="group" aria-label="Jar state"><button id="mGrown" aria-pressed="true">Grown</button><button id="mShip" aria-pressed="false">As it arrives</button></div>
+    <div class="copy"><div class="k" id="copy"></div></div>
+    <div class="side" id="side" role="group" aria-label="Choose a featured jar"></div>
+    <div class="ctrl">
+      <button class="arrow" id="prev" aria-label="Previous jar">←</button>
+      <div class="tag" id="tag">No. 01 · Lavender</div>
+      <button class="arrow" id="next" aria-label="Next jar">→</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.film{background:var(--paper)}
+.fhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;align-items:end;margin-bottom:24px}
+.fhead h2,.explore h2{font-size:clamp(44px,5.5vw,76px);text-transform:uppercase}
+.fhead p{margin:0;font-size:17px;max-width:34em}
+.player{border:1.5px solid var(--ink);border-radius:24px;overflow:hidden;background:#fff}
+.screen{position:relative;aspect-ratio:16/9;background:#e7e2ec;overflow:hidden}
+.screen svg,.screen video{position:absolute;inset:0;width:100%;height:100%}
+.screen video{display:none;background:#000;object-fit:contain}
+.player.own .screen video{display:block}.player.own .screen svg,.player.own .cap,.player.own .bar,.player.own .chap,.player.own .bigplay{display:none}
+.cap img{width:clamp(32px,4vw,46px);height:auto;flex:none}
+.cap span{overflow:hidden;text-overflow:ellipsis}
+.stages{position:relative;margin-top:18px;background:#f1e2c4;border-radius:28px;padding:14px 24px 34px}
+.stages img{display:block;width:100%;max-width:720px;height:auto;margin:0 auto}
+.sl{position:absolute;left:24px;right:24px;bottom:10px;max-width:720px;margin:0 auto;height:18px;font-size:14px;font-weight:700}
+.sl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.cap{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(248,238,219,.95);color:#52643a;border:1.5px solid #52643a;border-radius:999px;padding:4px 18px 4px 4px;font-size:clamp(13px,1.6vw,17px);font-weight:500;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.bigplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;border:0;background:rgba(82,100,58,.86);color:#f8eedb;font-size:28px;display:grid;place-items:center;transition:opacity .25s}
+.player.playing .bigplay{opacity:0;pointer-events:none}
+.bar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1.5px solid var(--ink)}
+.bar button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-size:16px;flex:none}
+.bar input{flex:1;accent-color:#52643a;height:28px}
+.bar span{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.chap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.chap button{border:0;border-right:1px solid var(--line);background:transparent;padding:12px 14px;text-align:left;font-size:14px;min-height:56px;display:flex;flex-direction:column;gap:2px}
+.chap button:last-child{border-right:0}
+.chap button b{font-family:"Big Shoulders Display",sans-serif;font-size:20px;font-weight:800;text-transform:uppercase}
+.chap button[aria-current=true]{background:#f1e2c4}
+.fgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.plist{display:grid;gap:10px}
+.pi{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1.5px solid var(--ink);border-radius:18px;background:#fff;padding:8px;min-height:88px}
+.pi .th{display:grid;place-items:center;border-radius:12px;height:72px;overflow:hidden}
+.pi .th svg{height:66px;width:auto}
+.pi b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:22px;font-weight:800;text-transform:uppercase;line-height:1}
+.pi em{display:block;font-style:normal;font-size:13px;margin-top:2px}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none}.skip:focus{top:10px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pi small{display:inline-block;font-size:12px;font-weight:700;margin-top:6px;border-radius:999px;background:var(--line);color:var(--ink-d);padding:2px 8px}
+.pi[aria-current=true]{background:var(--ink);color:var(--paper);box-shadow:inset 6px 0 0 var(--frog)}
+.pi[aria-current=true] small{background:var(--frog);color:var(--ink-d)}
+.watch{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;min-height:44px}
+@media(max-width:900px){.fgrid{grid-template-columns:minmax(0,1fr)}.plist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.pi{grid-template-columns:52px minmax(0,1fr)}.pi .th{height:56px}.pi .th svg{height:50px}.pi b{font-size:18px}}
+.ownv{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;font-size:14px}
+.ownv label,.ownv button{border:1.5px solid var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;background:transparent;min-height:40px;display:inline-flex;align-items:center}
+.ownv [hidden]{display:none!important}
+.ownv input{position:absolute;opacity:0;width:1px;height:1px}
+.explore{background:#f1e2c4}
+.explore .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:center}
+.explore p{font-size:17px;margin:14px 0 22px;max-width:30em}
+.shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;border-bottom:6px solid #c2a07a;padding-bottom:2px}
+.shelf svg{width:100%;height:auto}
+.cta{display:inline-flex;align-items:center;border-radius:999px;background:var(--ink);color:var(--paper);padding:12px 22px;font-weight:700;text-decoration:none;min-height:48px}
+@media(max-width:760px){.fhead,.explore .wrap{grid-template-columns:minmax(0,1fr)}.chap{grid-template-columns:repeat(2,minmax(0,1fr))}.chap button:nth-child(2){border-right:0}.chap button:nth-child(-n+2){border-bottom:1px solid var(--line)}.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<style>
+.meet{background:var(--paper)}
+.meet .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.mfig{margin:0}.mfig img{width:100%;height:auto;border-radius:28px;display:block}
+.meet h2{font-size:clamp(48px,6vw,84px);text-transform:uppercase}
+.motto{font-size:clamp(20px,2.2vw,26px);font-weight:500;margin:14px 0 22px;line-height:1.3}
+.mtxt{font-size:18px;line-height:1.55;margin:0 0 26px;max-width:46ch}
+.ip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:0 0 24px;font-size:16px}
+.ip dt{font-weight:700;background:#e3ecc6;border-radius:999px;padding:2px 12px;align-self:start;white-space:nowrap;font-size:14px}
+.ip dd{margin:0}
+.moods{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.kit-l{font-weight:700;margin:18px 0 6px;color:var(--seed-t)}
+@media(max-width:600px){.moods{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.moods figure{margin:0;text-align:center;font-size:13px;font-weight:500}
+.moods img{width:100%;height:auto;max-width:120px;display:block;margin:0 auto 4px}
+@media(max-width:820px){.meet .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band meet" id="meet">
+  <div class="wrap">
+    <figure class="mfig"><img src="img/main.webp" alt="SeedFrog, a green frog in an explorer's sun hat with goggles, a backpack and a satchel, smiling" width="900" height="794" loading="lazy"></figure>
+    <div>
+      <h2>Meet SeedFrog</h2>
+      <p class="motto">“Bring the world's plants home, one seed at a time.”</p>
+      <p class="mtxt">SeedFrog is our field guide. Every plant in the shop is one SeedFrog found on a trip, packed by hand and mailed to you dry, with a growing card in its own words.</p>
+      <a class="cta" href="#story">Read our story</a>
+    </div>
+  </div>
+</section>
+
+<section class="band film" id="filmSec">
+  <div class="wrap">
+    <div class="fhead"><h2>From seed to bloom</h2><p>SeedFrog narrates a short film for every jar: how it arrives by mail, the day you add water, and its first leaves through to flowers. Pick a plant to watch its story. Each of the 60 plants in the atlas has one too.</p></div>
+    <div class="fgrid"><div id="homeFilm"></div><div class="plist" id="plist" aria-label="Choose a plant's film"></div></div>
+    <div class="stages" role="img" aria-label="Seed, sprout, grow, bud, bloom"><img src="img/grow5.webp" alt="" width="1820" height="300" loading="lazy"><div class="sl" aria-hidden="true"><span style="left:8.2%">Seed</span><span style="left:29.1%">Sprout</span><span style="left:50%">Grow</span><span style="left:70.9%">Bud</span><span style="left:91.8%">Bloom</span></div></div>
+    <div class="ownv"><span>Have real footage of this plant?</span><label>Use your own video<input type="file" id="vidFile" accept="video/mp4,video/webm,video/quicktime"></label><button id="backFilm" hidden>Back to the illustrated film</button></div>
+</div>
+  </div>
+</section>
+
+<style>
+.goods{background:#f1e2c4}
+.ghead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:24px}
+.ghead h2{font-size:clamp(44px,5.5vw,76px);text-transform:uppercase}
+.ghead p{margin:0;font-size:17px;max-width:34em}
+.gifts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.gift{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;background:var(--ink);color:var(--paper);border-radius:22px;padding:16px 20px}
+.gift img{width:96px;height:96px;object-fit:contain}
+.gift b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:32px;font-weight:800;line-height:1;text-transform:uppercase}
+.gift span{font-size:15px}
+.gg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.gd{background:var(--paper);border:1.5px solid var(--ink);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.gd img{height:150px;width:100%;object-fit:contain;margin-bottom:6px}
+.gd h3{font-size:26px;text-transform:uppercase}
+.gd p{margin:0;font-size:14px;flex:1}
+.gd .bot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.gd .bot b{font-family:"Big Shoulders Display",sans-serif;font-size:26px;font-weight:800}
+.gtag{align-self:flex-start;font-size:12px;font-weight:700;background:var(--frog);color:var(--ink-d);border-radius:999px;padding:2px 10px}
+@media(max-width:900px){.ghead,.gifts{grid-template-columns:minmax(0,1fr)}.gg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.gg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band goods" id="goods">
+  <div class="wrap">
+    <div class="ghead"><h2>SeedFrog goods</h2><p>Little things for plant people, drawn by the same hand as SeedFrog. Spend enough on jars and goods and the first two come free.</p></div>
+    <div class="gifts">
+      <div class="gift"><img src="img/m-tote.webp" alt="SeedFrog canvas tote" width="648" height="951"><div><b>Spend $50</b><span>Get a SeedFrog canvas tote, free. Added to your bag automatically.</span></div></div>
+      <div class="gift"><img src="img/m-mug.webp" alt="SeedFrog mug" width="723" height="674"><div><b>Spend $100</b><span>Get the SeedFrog mug too, free. Both gifts, one order.</span></div></div>
+    </div>
+    <div class="gg" id="goodsGrid"></div>
+    <p class="fine" style="margin-top:14px">Sample prices. One of each gift per order.</p>
+  </div>
+</section>
+
+<section class="band explore">
+  <div class="wrap">
+    <div><img src="img/f-map.webp" alt="SeedFrog planning a route on a map" width="365" height="360" style="height:100px;width:auto;display:block;margin-bottom:10px"><h2>60 plants, 60 places</h2><p>Beyond these four, the atlas holds a plant for every corner of the map, from Korea's rose of Sharon to the baobabs of Madagascar. And we're still searching for rarer and more wondrous ones.</p><a class="cta" href="#atlas">Open the atlas →</a></div>
+    <div class="shelf" id="shelf" aria-hidden="true"></div>
+  </div>
+</section>
+</main>
+
+<style>
+.atlas{background:var(--paper)}
+.atlas h2,.atlas h1.ph,.story h2,.boxsec h2{font-size:clamp(44px,5.5vw,76px);text-transform:uppercase}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:28px}
+.head p{font-size:17px;margin:0;max-width:36em}
+.ah{display:flex;align-items:flex-end;gap:16px}
+.ah img{width:clamp(72px,8vw,104px);height:auto;flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;position:sticky;top:72px;z-index:8;background:var(--paper);padding:10px 0;border-bottom:1px solid var(--line)}
+.chip img{width:30px;height:30px;border-radius:50%;margin:-3px 6px -3px -8px;vertical-align:middle;object-fit:contain}
+.chip[data-r=All] img{border-radius:0;width:22px;height:22px;margin:-2px 6px -2px -2px}
+.chip{flex:none;border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:7px 14px;font-weight:500;font-size:14px;min-height:40px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--frog);color:var(--ink-d);border-color:var(--ink)}
+.chip small{font-weight:500;margin-left:4px}
+.search{flex:0 1 280px;margin-left:auto;display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:999px;padding:0 14px;min-height:42px;background:#fff;width:min(280px,100%)}
+.search input{border:0;outline:0;background:transparent;font-size:16px;width:100%;padding:8px 6px}
+.shown{font-size:14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.pc{container-type:inline-size;background:#fff;border:1.5px solid var(--ink);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.pc .pic{display:block;width:100%;border:0;padding:12px 0 0;cursor:pointer;background:var(--tint)}
+.pc .pic svg{display:block;width:100%;height:150px}
+.pc .in{padding:12px 16px 16px;display:flex;flex-direction:column;gap:2px;flex:1}
+.pc h3{font-size:min(24px,9.4cqw);text-transform:uppercase;overflow-wrap:break-word}
+.pc .lat{font-style:italic;font-size:14px}
+.pc .pl{font-size:14px;margin-top:4px}
+.pc .bot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px}
+.lvl{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:#f1e2c4;color:var(--seed-t);white-space:nowrap}
+.mini{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:6px 14px;min-width:96px;text-align:center;font-size:14px;font-weight:700;min-height:40px;white-space:nowrap}
+.mini[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+[data-add][data-confirm]{background:var(--petal)!important;color:var(--ink-d)!important;border-color:var(--ink-d)!important}
+.gd .mini{min-width:116px}
+.empty{padding:30px 0;font-size:17px;display:flex;align-items:center;gap:18px;grid-column:1/-1}
+.empty img{width:120px;height:auto;flex:none}
+.empty p{margin:0;max-width:32em}
+.trek{width:100%;height:auto;border-radius:18px;display:block}
+.more{margin-top:36px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:24px 48px;background:var(--ink);color:var(--paper);border-radius:24px;padding:clamp(22px,4vw,40px)}
+.more h3{font-size:clamp(36px,4vw,52px);text-transform:uppercase}
+.more p{font-size:16px;margin:12px 0 0;max-width:40em}
+.sform{display:grid;gap:10px;align-content:start}
+.sform label{font-weight:700}
+.sform input{border:1.5px solid var(--paper);background:transparent;color:var(--paper);border-radius:12px;padding:12px 14px;font-size:16px;min-height:46px}
+.sform input::placeholder{color:rgba(248,238,219,.6)}
+.sform .go{background:var(--paper);color:var(--ink);border-color:var(--paper);justify-self:start}
+@media(max-width:980px){.more{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.sform{grid-column:1/-1}}
+@media(max-width:600px){.more{grid-template-columns:minmax(0,1fr)}.trek{max-width:280px}}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}.search{margin-left:0;width:100%}.tools{flex-wrap:wrap;overflow:visible;position:static;gap:8px}.tools .chip{padding:6px 12px;font-size:13px;min-height:40px}.tools .search{flex:1 1 100%;width:auto}}
+</style>
+<main class="view sub" id="atlas" hidden>
+<section class="band atlas" id="atlasSec">
+  <div class="wrap">
+    <div class="head">
+      <div class="ah"><img src="img/f-focus.webp" alt="SeedFrog reading a field guide" width="452" height="360"><h1 class="ph">The atlas: 60 plants, 60 places</h1></div>
+      <p>Every jar holds the plant a place is known for, from national flowers to the trees on its flag. Tap any jar for its story and its film. Sixty is where the atlas starts, not where it ends: we're still out searching for rarer, stranger and more wondrous plants.</p>
+    </div>
+    <div class="tools" id="tools">
+      <div id="chips" style="display:contents"></div>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search plant or country" aria-label="Search plant or country"></label>
+    </div>
+    <p class="shown" id="shown"></p>
+    <h2 class="vh">All plants in the atlas</h2>
+<div class="grid" id="grid"></div>
+    <div class="more">
+      <img class="trek" src="img/trek.webp" alt="SeedFrog seen from behind with a backpack, looking out at a snowy mountain" width="596" height="507" loading="lazy">
+      <div>
+        <h3>SeedFrog is still searching</h3>
+        <p>We're tracking down the rare, the strange and the quietly miraculous: the turquoise jade vine of the Philippine forests, Socotra's dragon's blood tree, the living stones of southern Africa that pass for pebbles, and plants we haven't heard of yet. Each new jar joins the atlas once we can grow it well and send it legally.</p>
+      </div>
+      <form id="suggest" class="sform">
+        <label for="sgName">Know a plant we should look for?</label>
+        <input id="sgName" placeholder="Plant name" required>
+        <input id="sgWhere" placeholder="Where it grows">
+        <button class="go" type="submit">Suggest it</button>
+        <p class="msg" id="sgMsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+dialog{border:1.5px solid var(--ink);border-radius:24px;padding:0;max-width:min(720px,calc(100vw - 24px));width:100%;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(82,100,58,.45)}
+dialog#dlg{max-height:92vh;overflow-y:auto}
+.dl{display:grid;grid-template-columns:minmax(0,1fr)}
+.dl .dfilm .player{border:0;border-radius:0;border-bottom:1.5px solid var(--ink)}
+.safe{border-left:4px solid var(--petal);background:#fbe1d6;border-radius:14px;padding:10px 14px;font-size:14px}
+.safe b{display:block}
+.fine{font-size:13px;margin:4px 0 0}
+.dl .in{padding:24px 24px 22px;display:flex;flex-direction:column;gap:8px}
+.dl h3{font-size:44px;text-transform:uppercase}
+.dl dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:6px 0;font-size:15px}
+.dl dt{font-weight:700}.dl dd{margin:0}
+.dl .row2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:auto}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font-size:20px}
+@media(max-width:600px){.dl h3{font-size:36px}}
+</style>
+<dialog id="dlg" aria-labelledby="dlgName"><div id="dlgBody"></div><button class="x" id="dlgX" aria-label="Close">×</button></dialog>
+
+<main class="view sub" id="story" hidden>
+<style>
+.shead{background:var(--paper)}
+.shead .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.shead h1{font-size:clamp(52px,7vw,104px);text-transform:uppercase}
+.shead p{font-size:18px;margin:18px 0 0;max-width:34em}
+.globefig{margin:0}.globefig img{width:100%;height:auto;display:block}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin:0;border-bottom:6px solid #c2a07a}
+.trio svg{width:100%;height:auto}
+.steps{background:#f1e2c4}
+.steps h2,.inside h2{font-size:clamp(40px,5vw,68px);text-transform:uppercase;margin-bottom:28px}
+.st{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.st li{background:var(--paper);border:1.5px solid var(--ink);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.st img{width:auto;height:96px;align-self:flex-start}
+.st h3{font-size:30px;text-transform:uppercase}
+.st p{margin:0;font-size:16px}
+.inside{background:var(--paper)}
+.inside .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.kit{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.kit li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.seasons{background:var(--paper)}
+.shd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:24px}
+.shd h2{font-size:clamp(40px,5vw,68px);text-transform:uppercase}
+.shd p{margin:0;font-size:17px;max-width:34em}
+.sea{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.sea figure{margin:0;background:#f1e2c4;border-radius:22px;padding:16px 12px 14px;text-align:center}
+.sea img{height:104px;width:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto 8px}
+.sea figcaption{font-size:14px}.sea b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:24px;font-weight:800;text-transform:uppercase}
+@media(max-width:820px){.shd{grid-template-columns:minmax(0,1fr)}.sea{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.sea{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.safety{background:#fbe1d6}
+.safety h2{font-size:clamp(40px,5vw,68px);text-transform:uppercase;margin-bottom:24px}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.sgrid>div{background:var(--paper);border:1.5px solid var(--ink);border-radius:22px;padding:22px}
+.sg{height:84px;width:auto;display:block;margin-bottom:6px}
+.sgrid h3{font-size:30px;text-transform:uppercase}
+.sgrid p{margin:8px 0 0;font-size:16px}
+@media(max-width:820px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.kit b{font-family:"Big Shoulders Display",sans-serif;font-size:24px;font-weight:800;line-height:1}
+@media(max-width:820px){.shead .wrap,.inside .wrap{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band shead">
+  <div class="wrap">
+    <div>
+      <h1>A place you can keep alive</h1>
+      <p>SeedFrog has been packing seeds into a backpack for years. Postcards end up in drawers. A plant asks you to come back every morning. So we chose one plant for each place: the one on its flag, its coins or its hillsides every spring.</p>
+      <p>The jar is clear on purpose. You watch the roots find the soil, the first leaf push up, and one day a flower from the other side of the world opens on your windowsill.</p>
+    </div>
+    <figure class="globefig"><img src="img/globe.webp" alt="SeedFrog standing among potted plants: lavender, hydrangeas, a seedling and a daisy" width="1100" height="404"></figure>
+  </div>
+</section>
+<section class="band steps">
+  <div class="wrap">
+    <h2>How a jar travels</h2>
+    <ol class="st">
+      <li><img src="img/f-collect.webp" alt="SeedFrog packing seeds into a box" width="395" height="360" loading="lazy"><h3>Packed dry</h3><p>Seeds, a bulb or a rooted plug go in with dry layers of gravel, charcoal and soil. The cork is sealed with wax.</p></li>
+      <li><img src="img/f-pack.webp" alt="SeedFrog hiking with a walking stick" width="370" height="360" loading="lazy"><h3>Mailed safely</h3><p>Each jar travels upright in a molded pulp crate. Jars with a living plug only ship Monday to Wednesday, so none waits in a depot over a weekend.</p></li>
+      <li><img src="img/f-water.webp" alt="SeedFrog watering a sprout" width="415" height="360" loading="lazy"><h3>Unsealed at home</h3><p>Crack the wax, add water to the line on the label, set the jar in the light the growing card asks for. Water plants get filled to the brim here, never in the post.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="band inside">
+  <div class="wrap">
+    <div><img src="img/f-notes.webp" alt="SeedFrog writing up a growing card" width="328" height="360" style="height:110px;width:auto;display:block;margin-bottom:10px"><h2>What's in every jar</h2></div>
+    <ul class="kit">
+      <li><b>01</b><span>A clear glass jar with a cork stopper, sealed with wax for the journey</span></li>
+      <li><b>02</b><span>Layers of gravel for drainage, a thin band of charcoal and a soil mix matched to the plant</span></li>
+      <li><b>03</b><span>The plant itself: seeds in a paper packet, a dormant bulb, or a rooted plug in damp moss</span></li>
+      <li><b>04</b><span>A growing card with light, water and the first signs to look for</span></li>
+      <li><b>05</b><span>A kraft tag with the plant's number, place and season</span></li>
+    </ul>
+  </div>
+</section>
+<section class="band seasons">
+  <div class="wrap">
+    <div class="shd"><h2>SeedFrog through the seasons</h2><p>Every season sends SeedFrog somewhere new, and the atlas changes with it: blossom in spring, long green days in summer, seeds to gather in autumn, and quiet planning in winter.</p></div>
+    <div class="sea">
+      <figure><img src="img/season-spring.webp" alt="SeedFrog sowing seeds beside spring flowers" width="580" height="330" loading="lazy"><figcaption><b>Spring</b>Sowing season</figcaption></figure>
+      <figure><img src="img/season-summer.webp" alt="SeedFrog watering a flower in the summer grass" width="545" height="330" loading="lazy"><figcaption><b>Summer</b>Long green days</figcaption></figure>
+      <figure><img src="img/season-autumn.webp" alt="SeedFrog gathering seedlings in a box beside autumn mushrooms" width="489" height="330" loading="lazy"><figcaption><b>Autumn</b>Gathering seeds</figcaption></figure>
+      <figure><img src="img/season-winter.webp" alt="SeedFrog reading a map by lantern light" width="416" height="330" loading="lazy"><figcaption><b>Winter</b>Planning the next trip</figcaption></figure>
+      <figure><img src="img/season-holiday.webp" alt="SeedFrog hugging a big heart beside a potted plant" width="448" height="330" loading="lazy"><figcaption><b>Earth Day</b>A jar for the planet</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="band safety" id="safety">
+  <div class="wrap">
+    <h2>Allergies, pets and safety</h2>
+    <div class="sgrid">
+      <div><img class="sg" src="img/f-shocked.webp" alt="" width="386" height="360"><h3>Pollen</h3><p>Flowering jars release pollen once they bloom. If anyone at home has hay fever or a pollen allergy, choose leafy, cactus or succulent jars, keep flowering jars out of bedrooms, and wash your hands after handling them. Olive, golden wattle, cedar, cork oak and date palm are marked as known pollen triggers.</p></div>
+      <div><img class="sg" src="img/f-curious.webp" alt="" width="401" height="360"><h3>Pets and children</h3><p>Some plants are toxic if chewed or swallowed, including tulip bulbs, lily of the valley and iris. Every plant's page lists its warnings. Keep those jars out of reach, and the cork in place.</p></div>
+      <div><img class="sg" src="img/f-surprised.webp" alt="" width="450" height="360"><h3>Skin and spines</h3><p>A few plants have irritating sap or sharp spines, like frangipani, blue agave and saguaro. Wear gloves when you repot or prune them.</p></div>
+    </div>
+    <p class="fine" style="margin-top:18px">General guidance, not medical advice. If someone reacts badly to a plant, contact a doctor; for pets, call your vet.</p>
+  </div>
+</section>
+<style>
+.story{background:var(--ink);color:var(--paper)}
+.story .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.story p{font-size:17px;margin:18px 0 0;max-width:34em}
+.regions{display:grid;gap:10px}
+.rn{display:flex;align-items:center;gap:10px;white-space:nowrap}.rn img{width:40px;height:40px}
+.rg{display:grid;grid-template-columns:12em minmax(0,1fr) 2.5em;gap:12px;align-items:center;font-size:15px}
+.rg .rbar{display:block;height:14px;border-radius:7px;background:rgba(248,238,219,.14);overflow:hidden}
+.rg .rbar i{display:block;height:100%;background:var(--frog);border-radius:7px}
+.rg b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.story .wrap{grid-template-columns:minmax(0,1fr)}}
+.panels{width:100%;height:auto;border-radius:18px;display:block;margin:18px 0 0}
+.story h2{font-size:clamp(40px,5vw,68px);text-transform:uppercase}
+</style>
+<section class="band story">
+  <div class="wrap">
+    <div>
+      <h2>Where the atlas reaches</h2>
+      <img class="panels" src="img/panels.webp" alt="SeedFrog's travels: a snowy mountain lake, a cactus desert, a rainforest waterfall, cherry blossom below a snowy peak, lavender fields and a sea coast" width="1616" height="816" loading="lazy">
+      <p>Sixty plants across six continents so far. Each is the plant that place is known for: a national flower, the tree on a flag, or the crop that colors its fields.</p>
+    </div>
+    <div class="regions" id="regions" aria-label="Plants in the atlas by region"></div>
+  </div>
+</section>
+</main>
+
+
+<style>
+dialog.drawer{margin:0 0 0 auto;height:100%;max-height:100%;width:min(460px,100vw);max-width:100vw;border-radius:0;border-width:0 0 0 1.5px;padding:0;background:var(--paper);color:var(--ink)}
+dialog.drawer[open]{display:flex;flex-direction:column;animation:slide .3s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.dhead h2{font-size:38px;text-transform:uppercase}
+.dbody{padding:18px 20px;overflow-y:auto;flex:1}
+.dbody .lead{font-size:14px;margin:0 0 14px}
+.dfoot{padding:16px 20px 22px;border-top:1px solid var(--line)}
+.subs{font-size:14px;display:grid;gap:2px}.subs div{display:flex;justify-content:space-between;gap:12px}
+.gnote{font-size:14px;font-weight:700;margin:8px 0 0;color:var(--seed-t)}
+.lim{width:44px;height:44px;object-fit:contain;flex:none}
+.li{gap:12px}.li>div:first-of-type{flex:1}
+.qty{display:flex;align-items:center;gap:6px}.qty output{min-width:1.5ch;text-align:center;font-weight:700}
+.gift-li b{color:var(--ink-d);background:var(--frog);border-radius:999px;padding:4px 12px;font-size:13px}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.crate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-height:260px;overflow-y:auto;gap:8px;background:#f1e2c4;border:1.5px solid var(--ink);border-radius:18px;padding:10px;margin-bottom:12px}
+.slot{border-radius:14px;border:1.5px dashed var(--ink);display:grid;place-items:center;aspect-ratio:3/4;color:var(--ink);font-size:13px;text-align:center;padding:4px;background:#fff}
+.slot svg{width:100%;height:auto}
+.slot.on{border-style:solid;background:var(--tint)}
+.panel{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:24px;padding:clamp(18px,3vw,28px)}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.li span{font-weight:700}.li em{font-style:normal;font-weight:400;font-size:14px;display:block}
+.rm{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font-size:18px;flex:none}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+.sum b{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:36px;white-space:nowrap}
+.go{border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:999px;padding:12px 22px;font-weight:700;min-height:48px}
+.go:disabled{opacity:.4;cursor:default}
+.ghost{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:10px 18px;min-height:44px}
+.msg{font-size:14px;margin:10px 0 0;min-height:1.4em}
+</style>
+<dialog class="drawer" id="cart" aria-labelledby="cartTitle">
+  <div class="dhead"><div class="ah"><img src="img/f-sprout.webp" alt="" width="332" height="360" style="width:58px"><h2 id="cartTitle">Your bag</h2></div><button class="x" id="cartX" style="position:static" aria-label="Close your box">×</button></div>
+  <div class="dbody">
+    <p class="lead">Jars are $24 each, and every set of four is 15% off. Spend $50 for a free tote, $100 for a free mug too. Everything ships dry and sealed with wax.</p>
+    <p class="safe" style="margin-top:12px"><b>Allergy note</b>Flowering jars release pollen once they bloom. Check each plant's page for pollen and pet warnings. <a href="#story" id="safeLink">Read more</a></p>
+    <div class="crate" id="crate"></div>
+    <div id="list"></div>
+  </div>
+  <div class="dfoot">
+    <div class="subs" id="subs"></div>
+    <div class="sum" style="margin-top:6px"><span><strong id="cnt">0</strong> jars</span><b id="total">$0.00</b></div>
+    <div class="prog"><i id="progBar" style="width:0"></i></div>
+    <p class="gnote" id="giftNote"></p>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="sum"><button class="ghost" id="auto">Add a surprise set</button><button class="ghost" id="reset">Clear</button><button class="go" id="buy" disabled>Check out</button></div>
+  </div>
+</dialog>
+
+
+<style>
+.foot{background:var(--ink);color:var(--paper);padding:44px max(5vw,16px) 30px}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:28px}
+.flogo{display:inline-block;background:var(--paper);border-radius:18px;padding:10px 16px;line-height:0}
+.flogo img{height:64px;width:auto}
+.foot .big{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:clamp(48px,8vw,104px);line-height:.88}
+.foot h3{margin:0 0 8px;font-size:15px}
+.foot p{margin:0;font-size:14px}
+@media(max-width:700px){.foot .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#plist{grid-template-columns:minmax(0,1fr)!important}.pi{min-height:72px}}
+@media(max-width:380px){.price{grid-template-columns:1fr 1fr!important;row-gap:10px}.price b{grid-column:1/-1}.price .add,.price .watch{font-size:12.5px!important;padding:0 6px!important;gap:5px}}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <div><div class="flogo"><img src="img/logo.webp" alt="SeedFrog" width="1337" height="557"></div><p style="margin:4px 0 14px;font-weight:700">Global plant seed shop</p><p>Sample site: the company, prices and contact details are made up for this demo. Check local rules before importing seeds or bulbs. Pollen, pet and skin warnings are on each plant's page and under <a href="#story">Allergies, pets and safety</a>.</p></div>
+    <div><h3>Write to us</h3><p>hello@seedfrog.example<br>(555) 014-2290</p></div>
+    <div><h3>The shop</h3><p>Open daily, 10 am – 7 pm<br>123 Harbor Street</p></div>
+    <div><h3>About this project</h3><p><a href="case-study/">Read the design case study</a></p></div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* name|latin|place|country|region|type|color|grows from|level|note */
+const RAW=`Lavender|Lavandula angustifolia|Furano, Hokkaido|Japan|Asia|herb|#7b5bb8|Seed|Medium|Every July the hills around Furano turn into long purple stripes.
+Lotus|Nelumbo nucifera|West Lake, Hangzhou|China|Asia|aquatic|#f3a3b6|Seed|Easy|Pink lotus rises out of West Lake every summer; a nicked seed sprouts in a glass of water within about a week.
+Cherry blossom|Prunus serrulata|Kyoto|Japan|Asia|tree|#f7c6d4|Seed|Slow|Kyoto's spring picnics follow its bloom; the seeds need a cold spell before they wake.
+Rose of Sharon|Hibiscus syriacus|Nationwide|South Korea|Asia|shrub|#c86fb2|Seed|Easy|Mugunghwa, Korea's national flower, opens new blooms every day of summer.
+Plum blossom|Prunus mume|Nationwide|Taiwan|Asia|tree|#f4b7c5|Seed|Slow|Flowers in late winter, before its leaves arrive.
+Sampaguita|Jasminum sambac|Nationwide|Philippines|Asia|shrub|#ffffff|Cutting|Medium|The Philippines' national flower, strung into fragrant garlands.
+Vanda Miss Joaquim|Papilionanthe Miss Joaquim|Singapore|Singapore|Asia|flower|#c77dbb|Plantlet|Medium|A hybrid orchid that became Singapore's national flower.
+Golden shower|Cassia fistula|Nationwide|Thailand|Asia|tree|#f5c518|Seed|Medium|Thailand's national flower hangs in long yellow chains.
+Hibiscus|Hibiscus rosa-sinensis|Nationwide|Malaysia|Asia|shrub|#e0303b|Cutting|Easy|Bunga raya, Malaysia's national flower.
+Holy basil|Ocimum tenuiflorum|Nationwide|India|Asia|herb|#7a9a4a|Seed|Easy|Tulsi, grown in courtyards and on doorsteps across India.
+Tea plant|Camellia sinensis|Darjeeling|India|Asia|shrub|#f2f0e0|Seed|Slow|The same plant gives green, black and oolong tea.
+Rhododendron|Rhododendron arboreum|Himalayan foothills|Nepal|Asia|tree|#d32f3f|Seed|Slow|Nepal's national flower turns Himalayan slopes red in spring.
+Frangipani|Plumeria rubra|Nationwide|Laos|Asia|tree|#fff1c9|Cutting|Easy|Dok champa, the national flower of Laos.
+Moon orchid|Phalaenopsis amabilis|Java|Indonesia|Asia|flower|#ffffff|Plantlet|Medium|One of Indonesia's three national flowers.
+Blue water lily|Nymphaea nouchali|Nationwide|Sri Lanka|Asia|aquatic|#7f9fe0|Seed|Easy|Sri Lanka's national flower opens each morning and closes at dusk.
+Date palm|Phoenix dactylifera|Al-Ahsa oasis|Saudi Arabia|Middle East|tree|#c98b3a|Seed|Easy|A date pit sprouts readily in warm, damp soil.
+Damask rose|Rosa × damascena|Kashan|Iran|Middle East|shrub|#e2577a|Cutting|Medium|Picked in Kashan every May and distilled into rosewater.
+Cedar of Lebanon|Cedrus libani|Mount Lebanon|Lebanon|Middle East|tree|#2f5a3a|Seed|Slow|The tree at the center of Lebanon's flag.
+Frankincense|Boswellia sacra|Dhofar|Oman|Middle East|tree|#c9a46a|Seed|Slow|Its resin has been traded from Dhofar for thousands of years.
+Tulip|Tulipa gesneriana|Lisse|Netherlands|Europe|bulb|#d9363e|Bulb|Easy|In April the fields around Lisse are painted in flat bands of color; your jar holds a pre-chilled bulb.
+Edelweiss|Leontopodium nivale subsp. alpinum|Swiss Alps|Switzerland|Europe|flower|#f2efe6|Seed|Medium|A woolly white star of the high Alps.
+Olive|Olea europaea|Crete|Greece|Europe|tree|#8a9a5b|Cutting|Slow|Some Cretan olive trees are thought to be over 2,000 years old.
+Heather|Calluna vulgaris|Highlands|Scotland|Europe|shrub|#b05aa0|Seed|Medium|Turns Highland moors purple in late summer.
+Shamrock|Trifolium dubium|Nationwide|Ireland|Europe|herb|#3c8f3c|Seed|Easy|The three-leafed clover worn on St Patrick's Day.
+Sunflower|Helianthus annuus|Steppe|Ukraine|Europe|flower|#f5c518|Seed|Easy|Ukraine's sunflower fields run to the horizon.
+Cornflower|Centaurea cyanus|Nationwide|Estonia|Europe|flower|#3a6fd8|Seed|Easy|Rukkilill, Estonia's national flower.
+Corn poppy|Papaver rhoeas|Flanders|Belgium|Europe|flower|#e0302f|Seed|Easy|The remembrance poppy of Flanders Fields.
+Amalfi lemon|Citrus limon|Amalfi Coast|Italy|Europe|tree|#f7d046|Seed|Medium|Grown on terraces stacked above the sea.
+Lily of the valley|Convallaria majalis|Nationwide|Finland|Europe|bulb|#ffffff|Rhizome|Medium|Kielo, Finland's national flower. Every part is poisonous, so keep it away from pets.
+Saffron crocus|Crocus sativus|La Mancha|Spain|Europe|bulb|#8a5bc0|Corm|Easy|Each flower gives three red threads of saffron.
+Yellow flag iris|Iris pseudacorus|Nationwide|France|Europe|flower|#f2c230|Rhizome|Easy|Often named as the flower behind the fleur-de-lis.
+Cork oak|Quercus suber|Alentejo|Portugal|Europe|tree|#6b7a3a|Acorn|Slow|Its bark is stripped for cork about every nine years, without felling the tree.
+King protea|Protea cynaroides|Western Cape|South Africa|Africa|shrub|#e88aa0|Seed|Slow|South Africa's national flower, as big as a dinner plate.
+Baobab|Adansonia grandidieri|Morondava|Madagascar|Africa|tree|#8a6a4a|Seed|Slow|The giants that line the Avenue of the Baobabs.
+Papyrus|Cyperus papyrus|Nile valley|Egypt|Africa|aquatic|#5e9a4a|Seed|Easy|Ancient Egypt made its paper from these stems.
+Coffee|Coffea arabica|Kaffa highlands|Ethiopia|Africa|shrub|#c0392b|Seed|Medium|Arabica coffee still grows wild in Ethiopia's highland forests.
+Welwitschia|Welwitschia mirabilis|Namib Desert|Namibia|Africa|succulent|#6f9a7a|Seed|Slow|Grows just two leaves for its whole life, which can last centuries.
+Argan|Argania spinosa|Souss valley|Morocco|Africa|tree|#7a8a3a|Seed|Slow|Its nuts are pressed into argan oil.
+Roselle|Hibiscus sabdariffa|Nationwide|Senegal|Africa|shrub|#a0213a|Seed|Easy|Its red calyces are steeped into bissap.
+African violet|Saintpaulia ionantha|Usambara Mountains|Tanzania|Africa|flower|#7b4fc0|Leaf cutting|Easy|Wild in the misty Usambara forests; grows a new plant from a single leaf.
+Rooibos|Aspalathus linearis|Cederberg|South Africa|Africa|shrub|#b5532e|Seed|Medium|The red-bush tea grows wild only around the Cederberg.
+Saguaro|Carnegiea gigantea|Sonoran Desert, Arizona|USA|Americas|cactus|#f4f0e0|Seed|Slow|Can live 150 years; grows about an inch in its first eight.
+Dahlia|Dahlia pinnata|Nationwide|Mexico|Americas|bulb|#d9478a|Tuber|Easy|Mexico's national flower.
+Bluebonnet|Lupinus texensis|Hill Country|USA (Texas)|Americas|flower|#3b5bc9|Seed|Easy|Texas roadsides turn blue every spring.
+California poppy|Eschscholzia californica|Central Valley|USA (California)|Americas|flower|#f39c12|Seed|Easy|California's state flower folds shut at night.
+Sugar maple|Acer saccharum|Quebec|Canada|Americas|tree|#d84a2a|Seed|Slow|Quebec taps it for maple syrup.
+Ceibo|Erythrina crista-galli|Paraná delta|Argentina|Americas|tree|#d32f3f|Seed|Medium|Argentina's national flower.
+Copihue|Lapageria rosea|Araucanía|Chile|Americas|flower|#c0244a|Seed|Slow|Chile's national flower, a waxy red bell on a vine.
+Cantuta|Cantua buxifolia|Andes|Peru|Americas|shrub|#d6336c|Cutting|Medium|The sacred flower of the Inca.
+Christmas orchid|Cattleya trianae|Andes|Colombia|Americas|flower|#d89ad0|Plantlet|Medium|Colombia's national flower.
+Cacao|Theobroma cacao|Coast|Ecuador|Americas|tree|#c0702a|Seed|Medium|Ecuador's fine-aroma cacao becomes chocolate.
+Yellow ipê|Handroanthus albus|Cerrado|Brazil|Americas|tree|#f5c518|Seed|Medium|Brazil's national tree bursts yellow in late winter.
+Blue agave|Agave tequilana|Jalisco|Mexico|Americas|succulent|#6f9ab0|Seed|Slow|The only agave allowed in tequila.
+Lignum vitae|Guaiacum officinale|Nationwide|Jamaica|Americas|tree|#5d7fd8|Seed|Slow|Jamaica's national flower; its wood is one of the hardest known.
+Butterfly jasmine|Hedychium coronarium|Nationwide|Cuba|Americas|flower|#ffffff|Rhizome|Easy|La mariposa, Cuba's national flower.
+Golden wattle|Acacia pycnantha|Nationwide|Australia|Oceania|tree|#f5c518|Seed|Medium|Australia's national floral emblem.
+Waratah|Telopea speciosissima|New South Wales|Australia|Oceania|shrub|#d0283a|Seed|Slow|The state flower of New South Wales.
+Kōwhai|Sophora microphylla|Nationwide|New Zealand|Oceania|tree|#f2c230|Seed|Medium|Its yellow spring flowers feed tūī and bellbirds.
+Hawaiian hibiscus|Hibiscus brackenridgei|Hawaiʻi|USA (Hawaiʻi)|Oceania|shrub|#f5c518|Seed|Medium|Maʻo hau hele, Hawaiʻi's state flower.
+Tiare|Gardenia taitensis|Tahiti|French Polynesia|Oceania|shrub|#ffffff|Cutting|Medium|Worn behind the ear all over Tahiti.`;
+const soft=(h,t=.28,to=[176,168,150])=>'#'+[1,3,5].map((k,j)=>{const v=parseInt(h.slice(k,k+2),16);return Math.round(v+(to[j]-v)*t).toString(16).padStart(2,'0')}).join('');
+const NAM=/^(USA|Mexico|Canada|Jamaica|Cuba)/,SAM=/^(Argentina|Chile|Peru|Colombia|Ecuador|Brazil)/;
+const A=RAW.split('\n').map((l,i)=>{let[name,latin,place,country,region,type,c,grows,level,note]=l.split('|');if(region==='Middle East')region='Asia';if(region==='Americas')region=country==='USA (Hawaiʻi)'?'Oceania':NAM.test(country)?'North America':SAM.test(country)?'South America':region;return{id:i,name,latin,place,country,region,type,c:soft(c),grows,level,note}});
+const byName=n=>A.find(p=>p.name===n);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const REG=['Asia','Europe','Africa','North America','South America','Oceania'];
+const BADGE={'Asia':'asia','Europe':'europe','Africa':'africa','North America':'namerica','South America':'samerica','Oceania':'oceania'};
+const TINT=new Proxy({},{get:()=>'#f1e2c4'});
+
+const F=[
+ {p:byName('Lavender'),no:'01',fx:'pollen',bg:'#e7e2ec',fg:'#52643a',ink:'#52643a',sprout:'14–28 days',season:'Blooms July',face:'happy',tip:'Brush it with your hand. That is what July smells like in Furano!',ship:'Seeds in a paper packet on dry soil. Mist the soil to start.'},
+ {p:byName('Tulip'),no:'02',fx:'petals',bg:'#e2e8e9',fg:'#52643a',ink:'#52643a',sprout:'Shoots in 1–2 weeks',season:'Blooms April',face:'thinking',tip:'Keep it cool and bright, and it opens in about a month.',ship:'A dormant, pre-chilled bulb in dry soil. Water once to wake it.'},
+ {p:byName('Saguaro'),no:'03',fx:'dust',bg:'#eedcc8',fg:'#52643a',ink:'#52643a',sprout:'7–14 days, kept warm',season:'Blooms May–June',face:'proud',tip:'This one is in no hurry. Neither am I.',ship:'Seeds on dry desert sand. Mist lightly and keep warm.'},
+ {p:byName('Lotus'),no:'04',fx:'fireflies',bg:'#dde5df',fg:'#52643a',ink:'#52643a',sprout:'4–7 days in water',season:'Blooms July–August',face:'excited',tip:'Just add water. The seed does the rest!',ship:'Nicked seeds and dry clay. You fill the jar with water at home.'}
+];
+const N=F.length,$=s=>document.querySelector(s),root=document.documentElement;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const UNIT=24,MAX=4;
+
+/* ---------- jar illustrations ---------- */
+const jar=(p,big)=>{const c=p.c,t=p.type,G='#7a9466',K='#52643a';let w='';
+ if(t==='aquatic')w=`<rect x="20" y="52" width="60" height="56" rx="6" fill="#b9cfc8"/><rect x="20" y="96" width="60" height="12" rx="6" fill="#6e5644"/>`;
+ else w=`<rect x="20" y="88" width="60" height="20" rx="6" fill="#6e5644"/><circle cx="32" cy="90" r="2" fill="#c9b49a"/><circle cx="62" cy="91" r="2.5" fill="#c9b49a"/>`;
+ const fl=(x,y,r)=>[0,72,144,216,288].map(a=>`<circle cx="${x+Math.cos(a*Math.PI/180)*r*.6}" cy="${y+Math.sin(a*Math.PI/180)*r*.6}" r="${r*.55}" fill="${c}" stroke="${K}" stroke-width="1.2"/>`).join('')+`<circle cx="${x}" cy="${y}" r="${r*.35}" fill="#e6c77a"/>`;
+ const dots=(n,cx,cy,rx,ry)=>{let s='',k=7+p.id*13;for(let i=0;i<n;i++){k=k*16807%2147483647;const a=k/2147483647*6.28;k=k*16807%2147483647;const d=k/2147483647;s+=`<circle cx="${cx+Math.cos(a)*rx*d}" cy="${cy+Math.sin(a)*ry*d}" r="3" fill="${c}" stroke="${K}" stroke-width=".8"/>`}return s};
+ let pl='';
+ if(t==='flower')pl=`<path d="M50 88 L50 46" stroke="${G}" stroke-width="3"/><ellipse cx="42" cy="72" rx="9" ry="4" fill="${G}" transform="rotate(-30 42 72)"/><ellipse cx="58" cy="66" rx="9" ry="4" fill="${G}" transform="rotate(30 58 66)"/>`+fl(50,42,10);
+ else if(t==='bulb')pl=`<path d="M50 88 L50 50" stroke="${G}" stroke-width="3"/><path d="M50 88 Q36 70 40 52 Q46 72 50 88Z" fill="${G}"/><path d="M50 88 Q64 70 60 56 Q54 74 50 88Z" fill="${G}"/><path d="M40 38 Q40 54 50 54 Q60 54 60 38 L55 44 L50 34 L45 44Z" fill="${c}" stroke="${K}" stroke-width="1.2"/>`;
+ else if(t==='tree')pl=`<rect x="47" y="58" width="6" height="30" fill="#6b4a33"/><circle cx="50" cy="50" r="18" fill="${G}"/><circle cx="38" cy="58" r="10" fill="${G}"/><circle cx="62" cy="58" r="10" fill="${G}"/>`+dots(9,50,50,18,14);
+ else if(t==='shrub')pl=`<circle cx="38" cy="76" r="12" fill="${G}"/><circle cx="62" cy="76" r="12" fill="${G}"/><circle cx="50" cy="66" r="14" fill="${G}"/>`+dots(6,50,70,18,10);
+ else if(t==='cactus')pl=`<rect x="44" y="40" width="12" height="48" rx="6" fill="#5e7a58" stroke="${K}" stroke-width="1.2"/><path d="M44 66 H36 V54" stroke="#5e7a58" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M56 60 H64 V48" stroke="#5e7a58" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="50" cy="40" r="4" fill="${c}" stroke="${K}" stroke-width="1"/>`;
+ else if(t==='succulent')pl=[-60,-35,-12,12,35,60].map(a=>`<path d="M50 88 Q${50+a*.25} 70 ${50+a*.55} ${58+Math.abs(a)*.25} Q${50+a*.15} 76 50 88Z" fill="${c}" stroke="${K}" stroke-width="1"/>`).join('');
+ else if(t==='aquatic')pl=`<ellipse cx="36" cy="53" rx="11" ry="3" fill="${G}"/><ellipse cx="64" cy="53" rx="10" ry="3" fill="${G}"/><path d="M50 96 L50 50" stroke="${G}" stroke-width="2"/>`+[-40,-20,0,20,40].map(a=>`<ellipse cx="50" cy="42" rx="4" ry="10" fill="${c}" stroke="${K}" stroke-width="1" transform="rotate(${a} 50 50)"/>`).join('');
+ else pl=[38,50,62].map((x,i)=>`<path d="M${x} 88 L${x} ${58+i%2*8}" stroke="${G}" stroke-width="2.5"/>`+[0,1,2].map(j=>`<ellipse cx="${x-5}" cy="${80-j*9}" rx="5" ry="3" fill="${c}"/><ellipse cx="${x+5}" cy="${78-j*9}" rx="5" ry="3" fill="${c}"/>`).join('')).join('');
+ return `<svg viewBox="0 0 100 120" aria-hidden="true"><ellipse cx="50" cy="112" rx="34" ry="4" fill="${K}" opacity=".12"/>${w}${pl}<rect x="18" y="22" width="64" height="88" rx="10" fill="rgba(255,255,255,.28)" stroke="${K}" stroke-width="${big?1.5:2}"/><path d="M26 30 V96" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/><rect x="24" y="12" width="52" height="12" rx="3" fill="#c2a07a" stroke="${K}" stroke-width="2"/><rect x="28" y="70" width="44" height="14" rx="2" fill="#f6f3ec" stroke="${K}" stroke-width="1" opacity=".92"/><path d="M34 77 H66" stroke="${K}" stroke-width="1.5" opacity=".5"/></svg>`};
+
+/* ---------- hero copy + switch ---------- */
+$('#copy').innerHTML=F.map((f,i)=>`<div class="${i?'off':''}"><small>No. ${f.no} · ${esc(f.p.place)}, ${esc(f.p.country)}</small><h1>${esc(f.p.name)}</h1><div class="lat">${esc(f.p.latin)}</div><p>${esc(f.p.note)}</p><p class="ship"><b>Ships dry.</b> ${esc(f.ship)}</p><div class="tip"><img src="img/f-${f.face}.webp" alt="" width="420" height="360"><span><b>SeedFrog says</b>${esc(f.tip)}</span></div><div class="price"><b>$${UNIT}</b><button class="add" data-add="${f.p.id}" aria-pressed="false">Add to box</button><button class="watch" data-watch="${i}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1v8l7-4z" fill="currentColor"/></svg>Watch its film</button></div></div>`).join('');
+$('#side').innerHTML=F.map((f,i)=>`<button class="dot" data-i="${i}" aria-current="${!i}"><i style="--c:${f.p.c}">${f.no}</i><span>${esc(f.p.name)}</span></button>`).join('');
+
+/* ---------- landscapes ---------- */
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const hill=(pts,c)=>`<path d="M0 900 L${pts} L1600 900Z" fill="${c}"/>`;
+const cactus=(x,y,h,c)=>`<g fill="${c}"><rect x="${x-h*.09}" y="${y-h}" width="${h*.18}" height="${h}" rx="${h*.09}"/><rect x="${x-h*.34}" y="${y-h*.62}" width="${h*.13}" height="${h*.36}" rx="${h*.065}"/><rect x="${x-h*.34}" y="${y-h*.36}" width="${h*.3}" height="${h*.11}" rx="${h*.05}"/><rect x="${x+h*.21}" y="${y-h*.78}" width="${h*.13}" height="${h*.4}" rx="${h*.065}"/><rect x="${x+h*.04}" y="${y-h*.48}" width="${h*.3}" height="${h*.11}" rx="${h*.05}"/></g>`;
+const lavRow=(y,h,c,c2)=>{let s='';for(let x=-40;x<1640;x+=26)s+=`<ellipse cx="${x}" cy="${y}" rx="15" ry="${h}" fill="${(x/26|0)%2?c:c2}"/>`;return s};
+const tulipS=(x,y,r,c)=>`<path d="M${x} ${y} L${x} ${y+r*2.4}" stroke="#2f8f4e" stroke-width="${r*.28}"/><path d="M${x-r} ${y-r*.2} Q${x-r} ${y+r} ${x} ${y+r} Q${x+r} ${y+r} ${x+r} ${y-r*.2} L${x+r*.5} ${y+r*.2} L${x} ${y-r*.5} L${x-r*.5} ${y+r*.2}Z" fill="${c}"/>`;
+const mill=(x,y,h)=>`<g transform="translate(${x} ${y})"><path d="M${-h*.16} 0 L${-h*.1} ${-h} L${h*.1} ${-h} L${h*.16} 0Z" fill="#3a2f2a"/><path d="M${-h*.13} ${-h} L0 ${-h*1.16} L${h*.13} ${-h}Z" fill="#7a3b2e"/><g transform="translate(0 ${-h*.95}) rotate(20)" fill="#f6f1e6" stroke="#3a2f2a" stroke-width="3">${[0,90,180,270].map(a=>`<rect x="-8" y="${-h*.62}" width="16" height="${h*.62}" transform="rotate(${a})"/>`).join('')}</g></g>`;
+const lily=(x,y,r)=>{let s=`<ellipse cx="${x}" cy="${y+r*.25}" rx="${r*1.8}" ry="${r*.45}" fill="#2f6b4f"/>`;for(let k=-2;k<=2;k++)s+=`<path d="M${x} ${y} Q${x+k*r*.45} ${y-r*1.1} ${x+k*r*.35} ${y-r*.2}Z" fill="${Math.abs(k)===2?'#f7c3cf':'#f3a3b6'}" stroke="#d8768e" stroke-width="2"/>`;return s};
+const scenes=[
+ ()=>{seed=11;let s=`<circle cx="1280" cy="210" r="70" fill="#f6efe0"/>`+hill('0 540 260 470 560 520 900 450 1250 520 1600 470','#c3ccae')+hill('0 600 400 560 800 600 1200 560 1600 600','#aab793');for(let k=0;k<7;k++)s+=lavRow(640+k*42,10+k*3,'#9a8bb4','#8a7ba6');for(let k=0;k<6;k++)s+=`<g transform="translate(${180+k*260} 560)"><rect x="-4" y="-40" width="8" height="40" fill="#6b5a4c"/><circle cx="0" cy="-58" r="${28+(k%3)*6}" fill="#7b8f6c"/></g>`;return s},
+ ()=>{seed=23;const cs=['#c2553f','#e0bd62','#dba3a6','#f1e9da','#c2553f'];let s=hill('0 600 400 590 800 610 1200 590 1600 600','#b6c4a6');for(let k=0;k<5;k++){const y=620+k*58;s+=`<path d="M0 ${y} L1600 ${y-20} L1600 ${y+40} L0 ${y+58}Z" fill="${cs[k]}"/><path d="M0 ${y+50} L1600 ${y+30} L1600 ${y+40} L0 ${y+58}Z" fill="#7a9466"/>`}s+=mill(1300,600,190)+mill(260,602,130);for(let k=0;k<12;k++)s+=tulipS(60+k*135+rnd()*40,820+rnd()*30,18,cs[k%3]);return s},
+ ()=>{seed=41;let s=`<circle cx="800" cy="520" r="160" fill="#f3d3a6"/>`+hill('0 560 200 500 420 540 700 470 1000 530 1300 480 1600 540','#d6a685')+hill('0 690 400 650 800 690 1200 650 1600 690','#c18b6a');[[220,760,300],[1350,770,360],[980,720,170],[560,730,140]].forEach(a=>s+=cactus(a[0],a[1],a[2],'#5e7a58'));for(let k=0;k<20;k++)s+=`<ellipse cx="${rnd()*1600}" cy="${780+rnd()*110}" rx="${20+rnd()*30}" ry="8" fill="#b07a5c"/>`;return s},
+ ()=>{seed=53;let s=`<circle cx="320" cy="200" r="46" fill="#f7f3ea"/>`+hill('0 520 300 470 640 510 1000 450 1300 500 1600 470','#b9c9be')+`<g fill="#55665c"><rect x="1080" y="470" width="14" height="70"/><rect x="1180" y="470" width="14" height="70"/><path d="M1050 476 L1137 430 L1224 476Z"/><path d="M1080 440 L1137 400 L1194 440Z"/></g><rect x="0" y="560" width="1600" height="340" fill="#a9bfb6"/>`;for(let k=0;k<8;k++)s+=`<rect x="${rnd()*1500}" y="${580+rnd()*60}" width="${60+rnd()*160}" height="2" fill="#e4ece6" opacity=".5"/>`;for(let k=0;k<22;k++)s+=`<ellipse cx="${rnd()*1600}" cy="${660+rnd()*210}" rx="${30+rnd()*30}" ry="${9+rnd()*6}" fill="${rnd()<.5?'#7f9c84':'#8fa991'}"/>`;[[260,760,34],[700,820,42],[1150,770,36],[1420,840,30],[480,690,24]].forEach(a=>s+=lily(...a));return s}
+];
+$('#scene').innerHTML=scenes.map((fn,i)=>`<g class="set${i?' off':''}">${fn()}</g>`).join('');
+const sceneSets=[...document.querySelectorAll('#scene .set')];
+
+/* ---------- particles ---------- */
+const fx=$('#fx'),g2=fx.getContext('2d');let W=0,H=0;
+const P=[];for(let k=0;k<150;k++)P.push({x:Math.random(),y:Math.random(),z:.4+Math.random()*.6,s:Math.random()*6.28});
+const sizeFx=()=>{const d=Math.min(devicePixelRatio,2);W=fx.clientWidth;H=fx.clientHeight;fx.width=W*d;fx.height=H*d;g2.setTransform(d,0,0,d,0,0)};
+const roFx=new ResizeObserver(sizeFx);roFx.observe(fx);sizeFx();
+const drawFx=(wts,cur,dt)=>{g2.clearRect(0,0,W,H);
+ F.forEach((f,i)=>{const w=wts[i];if(w<=.01)return;g2.globalAlpha=w;
+  for(const p of P){const x=p.x*W,y=p.y*H;
+   if(f.fx==='pollen'){g2.fillStyle=p.z>.7?'#9a8bb4':'#ffffff';g2.beginPath();g2.arc(x+Math.sin(p.s)*10,y,1.6*p.z+.8,0,7);g2.fill()}
+   else if(f.fx==='petals'){g2.fillStyle=['#c2553f','#e0bd62','#dba3a6'][(p.z*10|0)%3];g2.save();g2.translate(x,y);g2.rotate(p.s+p.y*6);g2.beginPath();g2.ellipse(0,0,6*p.z,3*p.z,0,0,7);g2.fill();g2.restore()}
+   else if(f.fx==='dust'){g2.fillStyle='rgba(190,140,100,.45)';g2.fillRect(x,y,2.2*p.z,2.2*p.z)}
+   else{const a=.35+.65*Math.abs(Math.sin(p.s*2));g2.fillStyle=`rgba(255,255,255,${a*.8})`;g2.beginPath();g2.arc(x,y,2*p.z,0,7);g2.fill();g2.fillStyle=`rgba(255,255,255,${a*.22})`;g2.beginPath();g2.arc(x,y,8*p.z,0,7);g2.fill()}
+  }
+ });
+ g2.globalAlpha=1;
+ if(reduce)return;
+ const kind=F[cur].fx;
+ for(const p of P){
+  if(kind==='petals'){p.y+=dt*.09*p.z;p.x+=dt*.06*p.z;p.s+=dt*1.2}
+  else if(kind==='dust'){p.x+=dt*.1*p.z;p.y+=Math.sin(p.s)*dt*.01;p.s+=dt}
+  else if(kind==='fireflies'){p.x+=Math.cos(p.s)*dt*.02;p.y+=Math.sin(p.s*1.3)*dt*.02;p.s+=dt*.6}
+  else{p.y-=dt*.04*p.z;p.s+=dt*.8}
+  if(p.y>1.05)p.y=-.05;if(p.y<-.05)p.y=1.05;if(p.x<-.05)p.x=1.05;if(p.x>1.05)p.x=-.05}
+};
+
+/* ---------- jar prints: frosted label + kraft hang tag ---------- */
+const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+const printCanvas=f=>{const c=document.createElement('canvas');c.width=1024;c.height=460;const g=c.getContext('2d');
+ rr(g,30,22,964,416,40);g.fillStyle='rgba(250,248,242,.74)';g.fill();
+ g.strokeStyle=f.ink;g.globalAlpha=.7;g.lineWidth=2.5;rr(g,54,46,916,368,28);g.stroke();g.globalAlpha=1;
+ g.fillStyle=f.ink;g.textAlign='center';
+ g.font='500 26px "Work Sans", sans-serif';g.fillText('SeedFrog  ·  Specimen No. '+f.no,512,104);
+ g.font='800 136px "Big Shoulders Display", sans-serif';g.fillText(f.p.name.toUpperCase(),512,236);
+ g.font='italic 500 36px "Work Sans", sans-serif';g.fillText(f.p.latin,512,292);
+ g.fillRect(462,318,100,2);
+ g.font='500 28px "Work Sans", sans-serif';g.fillText(f.p.place+', '+f.p.country,512,370);
+ return c};
+const tagCanvas=f=>{const c=document.createElement('canvas');c.width=330;c.height=512;const g=c.getContext('2d');
+ g.beginPath();g.moveTo(60,8);g.lineTo(270,8);g.lineTo(322,60);g.lineTo(322,504);g.lineTo(8,504);g.lineTo(8,60);g.closePath();g.save();g.clip();
+ g.fillStyle='#c8ab83';g.fillRect(0,0,330,512);
+ for(let k=0;k<700;k++){g.fillStyle=`rgba(${k%2?90:240},${k%2?62:220},${k%2?34:190},${Math.random()*.14})`;g.fillRect(Math.random()*330,Math.random()*512,2+Math.random()*16,1)}
+ g.restore();
+ g.globalCompositeOperation='destination-out';g.beginPath();g.arc(165,58,15,0,7);g.fill();g.globalCompositeOperation='source-over';
+ g.strokeStyle='#ece2cf';g.lineWidth=7;g.beginPath();g.arc(165,58,19,0,7);g.stroke();
+ g.fillStyle='#2b241c';g.textAlign='center';
+ g.font='500 30px "Work Sans", sans-serif';g.fillText('No.',165,160);
+ g.font='800 150px "Big Shoulders Display", sans-serif';g.fillText(f.no,165,300);
+ g.fillRect(115,330,100,2);
+ g.font='500 28px "Work Sans", sans-serif';g.fillText(f.p.name,165,384);g.fillText(f.season,165,424);
+ return c};
+
+/* ---------- 3D glass terrarium jar ---------- */
+function jarLayout(base){const st=$('#stage'),w=st.clientWidth,h=st.clientHeight,sd=$('#side');let fit=base,shift=0;
+ if(!matchMedia('(max-width:860px)').matches){const cr=st.getBoundingClientRect(),cp=$('.copy').getBoundingClientRect(),sw=sd.offsetWidth,G=28;
+  if(cp.width&&sw){const L=cp.right-cr.left+28,R=w-Math.max(24,w*.03),avail=Math.max(140,R-L-G-sw);
+   fit=Math.max(.3,Math.min(base,avail/(.72*h)));const jw=.72*fit*h,gw=jw+G+sw,gl=L+Math.max(0,(R-L-gw)/2),cx=gl+jw/2;
+   shift=cx-w/2;sd.style.left=Math.round(cx+jw/2+G)+'px';sd.style.right='auto'}}
+ else{sd.style.left='';sd.style.right=''}
+ st.style.setProperty('--jarx',shift+'px');st.style.setProperty('--jars',(fit/base).toFixed(3));return{fit,shift}}
+$('#skip').addEventListener('click',e=>{e.preventDefault();const m=document.querySelector('main.view:not([hidden])');if(m){m.setAttribute('tabindex','-1');m.focus({preventScroll:false});m.scrollIntoView()}});
+addEventListener('resize',()=>jarLayout(.56));addEventListener('hashchange',()=>setTimeout(()=>jarLayout(.56),60));jarLayout(.56);
+let api=null;const cv=$('#gl');
+if(window.THREE){try{
+ const T=THREE,R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
+ const S=new T.Scene(),C=new T.PerspectiveCamera(28,1,.1,100);
+ /* soft studio environment for reflections */
+ try{const E=new T.Scene();
+  {const sg=new T.SphereGeometry(20,32,16),pp=sg.attributes.position,cc=[],lo=new T.Color(.36,.35,.33),hi=new T.Color(1,.98,.95),c=new T.Color();for(let i=0;i<pp.count;i++){const t=Math.min(1,Math.max(0,(pp.getY(i)/20*.5+.5-.1)/.8));c.copy(lo).lerp(hi,t*t*(3-2*t));cc.push(c.r,c.g,c.b)}sg.setAttribute('color',new T.Float32BufferAttribute(cc,3));E.add(new T.Mesh(sg,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})))}
+  const box=(w,h,x,y,z,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i,i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);E.add(m)};
+  box(5,10,-9,4,7,4);box(1.6,10,9,1,-4,3);box(12,3,0,12,0,1.8);box(4,4,6,-2,9,1.2);
+  const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(E,.02).texture;pm.dispose();R.setRenderTarget(null);R.setClearColor(0x000000,0)}catch(e){S.environment=null}
+ S.add(new T.HemisphereLight(0xfffaf0,0x8a8070,.35));
+ const key=new T.DirectionalLight(0xfff6e8,.85);key.position.set(-4,6,5);S.add(key);
+ const rim=new T.DirectionalLight(0xffffff,.55);rim.position.set(5,3,-5);S.add(rim);
+ const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7},o));
+ const V2=a=>a.map(p=>new T.Vector2(p[0],p[1]));
+ const jarG=new T.Group();S.add(jarG);
+
+ /* glass: apothecary profile, reflective body + fresnel edge + fixed studio streaks */
+ const glassGeo=new T.LatheGeometry(V2([[.86,-1.25],[1.03,-1.21],[1.1,-1.08],[1.1,.74],[1.08,.92],[1.0,1.06],[.88,1.16],[.8,1.21],[.78,1.27]]),128);
+ const glass=new T.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.03,transparent:true,opacity:.12,envMapIntensity:2.4,clearcoat:1,clearcoatRoughness:.03,side:T.DoubleSide,depthWrite:false});
+ const jarMesh=new T.Mesh(glassGeo,glass);jarMesh.renderOrder=5;jarG.add(jarMesh);
+ const fres=new T.ShaderMaterial({transparent:true,depthWrite:false,
+  vertexShader:'varying vec3 n;varying vec3 v;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'varying vec3 n;varying vec3 v;void main(){vec3 N=normalize(n);float f=1.-abs(dot(N,normalize(v)));float rim=pow(f,3.)*.7;float s=smoothstep(-.66,-.56,N.x)*(1.-smoothstep(-.46,-.36,N.x))*.42+smoothstep(.5,.56,N.x)*(1.-smoothstep(.6,.66,N.x))*.2;gl_FragColor=vec4(vec3(1.),clamp(rim+s,0.,.85));}'});
+ const shell=new T.Mesh(glassGeo,fres);shell.scale.setScalar(1.003);shell.renderOrder=7;jarG.add(shell);
+ const baseGlass=new T.Mesh(new T.LatheGeometry(V2([[0,-1.25],[.86,-1.25],[1.02,-1.2],[1.0,-1.13],[0,-1.13]]),96),new T.MeshPhysicalMaterial({color:0xdcebe4,transparent:true,opacity:.42,roughness:.05,clearcoat:1,envMapIntensity:2,depthWrite:false}));baseGlass.renderOrder=5;jarG.add(baseGlass);
+ const lipRing=new T.Mesh(new T.TorusGeometry(.785,.034,16,128),new T.MeshPhysicalMaterial({color:0xf2f7f4,transparent:true,opacity:.55,roughness:.02,clearcoat:1,envMapIntensity:2.5}));lipRing.rotation.x=Math.PI/2;lipRing.position.y=1.27;jarG.add(lipRing);
+
+ /* cork stopper */
+ const corkC=document.createElement('canvas');corkC.width=corkC.height=512;
+ {const g=corkC.getContext('2d');g.fillStyle='#c49a6b';g.fillRect(0,0,512,512);for(let k=0;k<5200;k++){const d=Math.random();g.fillStyle=d<.55?`rgba(105,66,38,${.12+Math.random()*.4})`:`rgba(238,210,168,${.1+Math.random()*.3})`;g.beginPath();g.arc(Math.random()*512,Math.random()*512,.6+Math.random()*2.8,0,7);g.fill()}}
+ const corkT=new T.CanvasTexture(corkC);corkT.encoding=T.sRGBEncoding;corkT.wrapS=corkT.wrapT=T.RepeatWrapping;corkT.repeat.set(3,1);
+ const cork=new T.Mesh(new T.LatheGeometry(V2([[0,1.18],[.74,1.18],[.76,1.5],[.795,1.6],[.785,1.66],[.74,1.69],[0,1.69]]),96),new T.MeshStandardMaterial({map:corkT,bumpMap:corkT,bumpScale:.012,roughness:.95,envMapIntensity:.6}));jarG.add(cork);
+
+ /* twine wrapped three times + hang tag */
+ const twM=M(0xcfb68c,{roughness:1,envMapIntensity:.4});
+ const tw=[];for(let k=0;k<=300;k++){const a=k/300*Math.PI*2*3.15;tw.push(new T.Vector3(Math.cos(a)*.815,1.195+k/300*.065,Math.sin(a)*.815))}
+ jarG.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(tw),420,.016,8),twM));
+ const ta=.85,dir=new T.Vector3(Math.cos(ta),0,Math.sin(ta));
+ const tagPos=dir.clone().multiplyScalar(1.17).setY(.83);
+ const holeP=tagPos.clone().setY(.83+.2);
+ jarG.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([dir.clone().multiplyScalar(.83).setY(1.23),dir.clone().multiplyScalar(1.02).setY(1.18),holeP.clone().add(new T.Vector3(0,.04,0)),holeP]),40,.008,6),twM));
+ const tagTex=F.map(f=>{const t=new T.CanvasTexture(tagCanvas(f));t.encoding=T.sRGBEncoding;t.anisotropy=8;return t});
+ const tagMat=new T.MeshStandardMaterial({map:tagTex[0],transparent:true,alphaTest:.5,roughness:.95,side:T.DoubleSide,envMapIntensity:.5});
+ const tag=new T.Mesh(new T.PlaneGeometry(.3,.465),tagMat);tag.position.copy(tagPos);tag.rotation.set(0,Math.atan2(dir.x,dir.z),-.06);jarG.add(tag);
+
+ /* frosted screen-printed label on the glass */
+ const prTex=F.map(f=>{const t=new T.CanvasTexture(printCanvas(f));t.encoding=T.sRGBEncoding;t.anisotropy=8;return t});
+ const prMat=new T.MeshStandardMaterial({map:prTex[0],transparent:true,roughness:.45,depthWrite:false,envMapIntensity:.8});
+ const print=new T.Mesh(new T.CylinderGeometry(1.104,1.104,.78,64,1,true,-.8,1.6),prMat);print.position.y=.02;print.renderOrder=4;jarG.add(print);
+
+ /* substrate: gravel, charcoal, soil, textured top */
+ const strata=(base,dots,n)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,128);for(let k=0;k<n;k++){g.fillStyle=dots[k%dots.length];const r=1+Math.random()*5;g.beginPath();g.ellipse(Math.random()*512,Math.random()*128,r,r*.75,Math.random()*3,0,7);g.fill()}const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;t.repeat.set(2,1);return t};
+ const layer=(h,y,mat)=>{const m=new T.Mesh(new T.CylinderGeometry(1.0,1.0,h,96,1,true),mat);m.position.y=y;jarG.add(m);return m};
+ layer(.2,-1.03,new T.MeshStandardMaterial({map:strata('#b2a58f',['#e4dccd','#8c806d','#cdc2b0','#6d6457'],1000),roughness:.9}));
+ layer(.06,-.9,M(0x2f2b28,{roughness:1}));
+ const soilTex=strata('#5a4636',['#3c2e24','#7a634f','#4a3a2d','#8a7560'],1500);
+ layer(.28,-.73,new T.MeshStandardMaterial({map:soilTex,roughness:1}));
+ const topGeo=new T.RingGeometry(.001,1.0,96,14);{const p=topGeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,.025*Math.sin(x*9)*Math.cos(y*7)+.015*Math.sin((x+y)*15))}topGeo.computeVertexNormals();topGeo.rotateX(-Math.PI/2)}
+ const soilTop=new T.MeshStandardMaterial({map:soilTex,roughness:1}),sandTop=new T.MeshStandardMaterial({map:strata('#d6c3a2',['#eadcc2','#b9a383','#c8b392'],1600),roughness:1}),mudTop=M(0x4a3a2e,{roughness:1});
+ const top=new T.Mesh(topGeo,soilTop);top.position.y=-.59;jarG.add(top);
+ const bumpy=(r,det)=>{const g=new T.IcosahedronGeometry(r,det),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=new T.Vector3().fromBufferAttribute(p,i);v.multiplyScalar(1+.18*Math.sin(v.x*40)*Math.sin(v.y*37)*Math.sin(v.z*43));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
+ const moss=new T.Group(),stones=new T.Group();jarG.add(moss,stones);
+ for(let k=0;k<9;k++){const a=k*.7+.3,r=.55+(k%3)*.13,m=new T.Mesh(bumpy(.09+(k%3)*.03,2),M(k%2?0x7d9666:0x6a8458,{roughness:1,envMapIntensity:.4}));m.position.set(Math.cos(a)*r,-.6,Math.sin(a)*r);m.scale.y=.55;moss.add(m)}
+ for(let k=0;k<8;k++){const a=k*.8,r=.5+(k%3)*.14,m=new T.Mesh(bumpy(.06+(k%2)*.03,1),M([0xd9cbb3,0xb8a68a,0xe8ded0][k%3],{roughness:.8}));m.position.set(Math.cos(a)*r,-.58,Math.sin(a)*r);m.scale.y=.6;m.rotation.y=k;stones.add(m)}
+ const waterG=new T.Group();jarG.add(waterG);
+ {const body=new T.Mesh(new T.CylinderGeometry(.995,.995,.74,96,1,true),new T.MeshPhysicalMaterial({color:0x9dbcb2,transparent:true,opacity:.26,roughness:.05,depthWrite:false,envMapIntensity:1.5}));body.position.y=-.22;body.renderOrder=2;waterG.add(body);
+  const surf=new T.Mesh(new T.CircleGeometry(.995,96),new T.MeshPhysicalMaterial({color:0xbfd6cf,transparent:true,opacity:.42,roughness:.02,clearcoat:1,envMapIntensity:2.2,depthWrite:false}));surf.rotation.x=-Math.PI/2;surf.position.y=.15;surf.renderOrder=3;waterG.add(surf)}
+
+ /* shaped petal / leaf geometry with color gradient */
+ const blade=(w,h,cup,curl,c0,c1,pow=.8)=>{const g=new T.PlaneGeometry(w,h,10,18),p=g.attributes.position,cols=[],A0=new T.Color(c0),A1=new T.Color(c1),c=new T.Color();
+  for(let i=0;i<p.count;i++){let x=p.getX(i);const y=p.getY(i),v=(y+h/2)/h;const wid=Math.pow(Math.sin(Math.PI*Math.min(.999,v*.9+.1)),pow);x*=wid;p.setXYZ(i,x,v*h,cup*4*x*x/(w*w)*w+curl*v*v*h);c.copy(A0).lerp(A1,Math.pow(v,.9));cols.push(c.r,c.g,c.b)}
+  g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.computeVertexNormals();return g};
+ const whorl=(grp,n,geo,mat,r0,tilt,y,phase=0)=>{for(let k=0;k<n;k++){const a=k/n*Math.PI*2+phase;const m=new T.Mesh(geo,mat);m.position.set(Math.cos(a)*r0,y,Math.sin(a)*r0);m.rotation.order='YXZ';m.rotation.set(-tilt,Math.atan2(-Math.cos(a),-Math.sin(a)),0);grp.add(m)}};
+ const vMat=(o={})=>new T.MeshStandardMaterial(Object.assign({vertexColors:true,side:T.DoubleSide,roughness:.55,envMapIntensity:.7},o));
+ const stem=(pts,r,mat)=>new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),24,r,6),mat);
+ const stemM=M(0x7d9467,{roughness:.75,envMapIntensity:.5});
+ const plants=[new T.Group(),new T.Group(),new T.Group(),new T.Group()];
+
+ /* lavender: 13 stems, whorled florets, needle foliage */
+ {const g=plants[0],N0=13,W0=9,per=6,o=new T.Object3D(),col=new T.Color();
+  const fl=new T.InstancedMesh(new T.SphereGeometry(.022,8,6),M(0xffffff,{roughness:.6,envMapIntensity:.6}),N0*W0*per);let fi=0;
+  for(let k=0;k<N0;k++){const a=k*2.399,r=.05+Math.sqrt(k/N0)*.3,h=.9+((k*37)%10)/10*.38;
+   const cur=new T.CatmullRomCurve3([new T.Vector3(Math.cos(a)*r*.4,-.58,Math.sin(a)*r*.4),new T.Vector3(Math.cos(a)*r*.85,-.58+h*.5,Math.sin(a)*r*.85),new T.Vector3(Math.cos(a)*r*1.3,-.58+h,Math.sin(a)*r*1.3)]);
+   g.add(new T.Mesh(new T.TubeGeometry(cur,18,.009,5),stemM));
+   for(let w=0;w<W0;w++){const u=.7+w/W0*.3,p=cur.getPointAt(u);for(let j=0;j<per;j++){const an=j/per*6.28+w*.55,rad=.026*(1-w/W0*.55);o.position.set(p.x+Math.cos(an)*rad,p.y,p.z+Math.sin(an)*rad);const s=.75+.35*(1-w/W0);o.scale.set(s,s*1.35,s);o.updateMatrix();fl.setMatrixAt(fi,o.matrix);col.set(['#8d7db2','#a497c4','#7a6ba0','#b6aad0'][(fi*7)%4]);fl.setColorAt(fi,col);fi++}}}
+  g.add(fl);
+  const lv=new T.InstancedMesh(new T.ConeGeometry(.012,.3,4),M(0x9aa88f,{roughness:.9,envMapIntensity:.4}),70);
+  for(let k=0;k<70;k++){const a=k*2.399,t=.45+Math.random()*.5,r=.03+Math.random()*.22;o.position.set(Math.cos(a)*r,-.58+.15*Math.cos(t),Math.sin(a)*r);o.rotation.set(Math.sin(a)*t,0,-Math.cos(a)*t);o.scale.set(1,.8+Math.random()*.5,1);o.updateMatrix();lv.setMatrixAt(k,o.matrix)}
+  g.add(lv)}
+
+ /* tulip: goblet of six cupped petals, two broad arching leaves */
+ {const g=plants[1];g.add(stem([[0,-.58,0],[.04,-.15,0],[.01,.28,0]],.021,stemM));
+  const lf=blade(.2,.82,.06,-.28,'#6c8759','#a2b68d',.55),lm=vMat({roughness:.5});
+  [[0,.32],[Math.PI+.5,.42]].forEach(([ry,tx])=>{const m=new T.Mesh(lf,lm);m.position.set(Math.sin(ry)*.03,-.6,Math.cos(ry)*.03);m.rotation.order='YXZ';m.rotation.set(-tx,ry,0);g.add(m)});
+  const pm=vMat({roughness:.42,envMapIntensity:.9});
+  whorl(g,3,blade(.21,.34,.06,.04,'#7c2f24','#cf6a52'),pm,.035,.14,.27);
+  whorl(g,3,blade(.18,.31,.05,.05,'#7c2f24','#c45d47'),pm,.02,.04,.28,Math.PI/3);
+  const ov=new T.Mesh(new T.CylinderGeometry(.03,.02,.12,12),M(0x9caa7a));ov.position.y=.33;g.add(ov)}
+
+ /* saguaro: ribbed trunk and arms, crest spines, crown blossoms */
+ {const g=plants[2],cm=M(0x5d7a56,{roughness:.55,envMapIntensity:.6}),n=13,amp=.1;
+  const ribXZ=geo=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),k=1+amp*Math.cos(n*a);p.setX(i,x*k);p.setZ(i,z*k)}geo.computeVertexNormals();return geo};
+  const tr=new T.Mesh(ribXZ(new T.CylinderGeometry(.16,.18,1.0,96,20,true)),cm);tr.position.y=-.08;g.add(tr);
+  const cap=(r,pos,up)=>{const m=new T.Mesh(ribXZ(new T.SphereGeometry(r,96,16,0,Math.PI*2,0,Math.PI/2)),cm);m.position.copy(pos);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),up);g.add(m)};
+  cap(.16,new T.Vector3(0,.42,0),new T.Vector3(0,1,0));
+  const arm=(pts,r)=>{const path=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),TS=48,RS=48,geo=new T.TubeGeometry(path,TS,r,RS,false),p=geo.attributes.position;
+   for(let i=0;i<=TS;i++){const c=path.getPointAt(i/TS);for(let j=0;j<=RS;j++){const idx=i*(RS+1)+j,k=1+amp*Math.cos(n*j/RS*Math.PI*2);p.setXYZ(idx,c.x+(p.getX(idx)-c.x)*k,c.y+(p.getY(idx)-c.y)*k,c.z+(p.getZ(idx)-c.z)*k)}}
+   geo.computeVertexNormals();g.add(new T.Mesh(geo,cm));cap(r,path.getPointAt(1),path.getTangentAt(1).normalize())};
+  arm([[.1,-.16,0],[.27,-.15,0],[.35,-.05,0],[.36,.2,0]],.08);
+  arm([[-.1,0,0],[-.25,.01,0],[-.3,.1,0],[-.3,.26,0]],.07);
+  const sp=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2;for(let y=-.55;y<.42;y+=.045){const r=(.18-(y+.58)/1*.02)*(1+amp)+.006;sp.push(Math.cos(a)*r,y,Math.sin(a)*r)}}
+  const spg=new T.BufferGeometry();spg.setAttribute('position',new T.Float32BufferAttribute(sp,3));g.add(new T.Points(spg,new T.PointsMaterial({color:0xf1e8d2,size:.022})));
+  const bl=(x,y,z,s)=>{const b=new T.Group(),pm=M(0xf6f1e4,{roughness:.5});for(let k=0;k<6;k++){const m=new T.Mesh(new T.SphereGeometry(.03,10,8),pm);const a=k/6*6.28;m.position.set(Math.cos(a)*.03,0,Math.sin(a)*.03);m.scale.set(1,.45,1);b.add(m)}const c=new T.Mesh(new T.SphereGeometry(.018,10,8),M(0xe6c77a));c.position.y=.01;b.add(c);b.position.set(x,y,z);b.scale.setScalar(s);g.add(b)};
+  bl(0,.59,0,1);bl(.06,.56,.07,.8);bl(.36,.29,0,.75)}
+
+ /* lotus: notched pads, layered blush petals, seed pod, a bud */
+ {const g=plants[3];
+  const pad=r=>{const geo=new T.RingGeometry(.001,r,48,6,.2,Math.PI*2-.4),p=geo.attributes.position,cols=[],a=new T.Color('#a9c19f'),b=new T.Color('#6f8f74'),c=new T.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),d=Math.hypot(x,y)/r;p.setZ(i,d*d*.05*r);c.copy(a).lerp(b,d);cols.push(c.r,c.g,c.b)}geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.computeVertexNormals();geo.rotateX(-Math.PI/2);return geo};
+  const padM=vMat({roughness:.45});[[-.45,.2,.32,.4],[.42,-.28,.3,2.2],[.12,.5,.24,4],[-.2,-.5,.18,1]].forEach(([x,z,r,ry])=>{const m=new T.Mesh(pad(r),padM);m.position.set(x,.158,z);m.rotation.y=ry;g.add(m)});
+  const raised=new T.Mesh(pad(.22),padM);raised.position.set(.38,.42,.3);raised.rotation.set(.35,1,0);g.add(raised);g.add(stem([[.3,-.58,.2],[.36,.1,.28],[.38,.4,.3]],.012,stemM));
+  g.add(stem([[0,-.58,0],[.06,-.1,.02],[.04,.4,0]],.016,stemM));
+  const F0=new T.Group();F0.position.set(.04,.4,0);g.add(F0);
+  const pm=vMat({roughness:.5,envMapIntensity:.8});
+  whorl(F0,6,blade(.16,.27,.07,.03,'#f2ebe4','#d88c9c'),pm,.03,.95,0);
+  whorl(F0,7,blade(.15,.26,.07,.03,'#f4ede7','#dc95a4'),pm,.025,.55,0,.4);
+  whorl(F0,8,blade(.12,.22,.06,.02,'#f6f0ea','#e2a1ae'),pm,.02,.25,0,.2);
+  const pod=new T.Mesh(new T.CylinderGeometry(.06,.045,.07,24),M(0xd9cc85,{roughness:.6}));pod.position.y=.06;F0.add(pod);
+  for(let k=0;k<9;k++){const s=new T.Mesh(new T.SphereGeometry(.009,8,6),M(0x7f8f4f));const a=k*2.4,r=k?.035*Math.sqrt(k/9)+.01:0;s.position.set(Math.cos(a)*r,.097,Math.sin(a)*r);F0.add(s)}
+  const st=new T.InstancedMesh(new T.CylinderGeometry(.003,.003,.07,4),M(0xe6c77a),28),o=new T.Object3D();for(let k=0;k<28;k++){const a=k/28*6.28;o.position.set(Math.cos(a)*.075,.05,Math.sin(a)*.075);o.rotation.set(Math.sin(a)*.4,0,-Math.cos(a)*.4);o.updateMatrix();st.setMatrixAt(k,o.matrix)}F0.add(st);
+  g.add(stem([[-.1,-.58,.1],[-.25,0,.15],[-.3,.32,.15]],.012,stemM));
+  const bud=new T.Group();bud.position.set(-.3,.32,.15);whorl(bud,5,blade(.1,.2,.08,-.02,'#e7ddd2','#d27f91',1.1),pm,.012,-.08,0);g.add(bud)}
+ plants.forEach((g,i)=>{g.visible=i===0;jarG.add(g)});
+
+ /* contact shadow */
+ const shC=document.createElement('canvas');shC.width=shC.height=256;{const g=shC.getContext('2d'),gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'rgba(30,30,25,.55)');gr.addColorStop(.55,'rgba(30,30,25,.18)');gr.addColorStop(1,'rgba(30,30,25,0)');g.fillStyle=gr;g.fillRect(0,0,256,256)}
+ const sh=new T.Mesh(new T.PlaneGeometry(3.4,3.4),new T.MeshBasicMaterial({map:new T.CanvasTexture(shC),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=-1.3;sh.scale.y=.55;S.add(sh);
+
+ /* shipped state: wax seal over the cork, packet resting on the soil */
+ const wax=new T.Group();jarG.add(wax);
+ {const wm=M(0x8e3b2f,{roughness:.35,envMapIntensity:1.1});const cap=new T.Mesh(new T.CylinderGeometry(.8,.82,.06,64),wm);cap.position.y=1.7;wax.add(cap);
+  for(let k=0;k<9;k++){const a=k*.71,d=new T.Mesh(new T.CylinderGeometry(.035,.03,.14+(k%3)*.08,10),wm);const dr=new T.Mesh(new T.SphereGeometry(.038,10,8),wm);dr.position.set(Math.cos(a)*.81,1.53-(k%3)*.08,Math.sin(a)*.81);wax.add(dr);d.position.set(Math.cos(a)*.8,1.6-(k%3)*.04,Math.sin(a)*.8);wax.add(d)}
+  const seal=new T.Mesh(new T.CylinderGeometry(.2,.2,.04,32),M(0x9c4636,{roughness:.4}));seal.position.y=1.74;wax.add(seal)}
+ const packCanvas=f=>{const c=document.createElement('canvas');c.width=256;c.height=340;const g=c.getContext('2d');g.fillStyle='#d4bc96';g.fillRect(0,0,256,340);for(let k=0;k<400;k++){g.fillStyle=`rgba(90,62,34,${Math.random()*.12})`;g.fillRect(Math.random()*256,Math.random()*340,2+Math.random()*10,1)}g.fillStyle='rgba(60,40,20,.18)';g.fillRect(0,0,256,40);g.fillStyle='#2b241c';g.textAlign='center';g.font='500 22px "Work Sans", sans-serif';g.fillText(f.p.grows.toUpperCase(),128,110);g.font='800 70px "Big Shoulders Display", sans-serif';g.fillText('No. '+f.no,128,190);g.font='500 22px "Work Sans", sans-serif';g.fillText(f.p.name,128,240);return c};
+ const packTex=F.map(f=>{const t=new T.CanvasTexture(packCanvas(f));t.encoding=T.sRGBEncoding;return t});
+ const packMat=new T.MeshStandardMaterial({map:packTex[0],roughness:.95,envMapIntensity:.5});
+ const pack=new T.Mesh(new T.BoxGeometry(.4,.53,.025),[M(0xc9b08a),M(0xc9b08a),M(0xc9b08a),M(0xc9b08a),packMat,M(0xc9b08a)]);pack.position.set(.1,-.33,.25);pack.rotation.set(-.32,.25,.12);jarG.add(pack);
+ const bulb=new T.Mesh(new T.SphereGeometry(.15,24,16),M(0xb98a5e,{roughness:.8}));bulb.scale.set(1,1.15,1);bulb.position.set(-.28,-.5,-.1);jarG.add(bulb);
+ const tip=new T.Mesh(new T.ConeGeometry(.05,.14,12),M(0xa67c52));tip.position.set(-.28,-.3,-.1);jarG.add(tip);
+ let cur=-1,curG=null;
+ const setIdx=(idx,grown)=>{cur=idx;curG=grown;prMat.map=prTex[idx];prMat.needsUpdate=true;tagMat.map=tagTex[idx];tagMat.needsUpdate=true;packMat.map=packTex[idx];packMat.needsUpdate=true;
+  plants.forEach((g,i)=>g.visible=grown&&i===idx);top.material=idx===2?sandTop:idx===3?mudTop:soilTop;moss.visible=grown&&idx<2;stones.visible=idx===2;waterG.visible=grown&&idx===3;
+  wax.visible=!grown;pack.visible=!grown;bulb.visible=tip.visible=!grown&&idx===1};
+ setIdx(0,true);
+ const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();const narrow=matchMedia('(max-width:860px)').matches,{fit,shift}=jarLayout(narrow?.44:.56);
+  if(shift)C.setViewOffset(w,h,-shift,0,w,h);else C.clearViewOffset();
+  C.position.z=3.4/(fit*2*Math.tan(14*Math.PI/180));const off=narrow?1.05:.25;C.position.set(0,.2-off+.55,C.position.z);C.lookAt(0,.2-off,0)};
+ const ro=new ResizeObserver(size);ro.observe(cv);const cpEl=$('.copy');if(cpEl)ro.observe(cpEl);addEventListener('resize',size);size();
+ api={render(rotY,tx,ty,idx,pop,grown){if(idx!==cur||grown!==curG)setIdx(idx,grown);
+  jarG.rotation.set(ty*.1,rotY,-tx*.05);jarG.position.y=reduce?0:Math.sin(performance.now()/1100)*.05;
+  tag.rotation.z=-.06+(reduce?0:Math.sin(performance.now()/700)*.04);
+  jarG.scale.setScalar(1-pop*.04);R.render(S,C)},
+  refresh(){F.forEach((f,i)=>{packTex[i].image=packCanvas(f);packTex[i].needsUpdate=true;prTex[i].image=printCanvas(f);prTex[i].needsUpdate=true;tagTex[i].image=tagCanvas(f);tagTex[i].needsUpdate=true})}};
+ if(document.fonts)Promise.all([document.fonts.load('800 80px "Big Shoulders Display"'),document.fonts.load('italic 500 40px "Work Sans"'),document.fonts.load('500 40px "Work Sans"')]).then(()=>api.refresh()).catch(()=>{});
+}catch(e){console.error(e);api=null}}
+if(!api){cv.style.display='none';$('#fb').style.display='block'}
+
+/* ---------- switching (arrows, buttons, keys) ---------- */
+const stage=$('#stage');
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+let idx=0,grown=true,bgc=hex(F[0].bg),wts=F.map((_,i)=>i?0:1),rot=0,rotT=0,pop=0,mx=0,my=0,tmx=0,tmy=0,drag=0,dragV=0,spin=0,down=null;
+const setUI=i=>{
+ [...$('#copy').children].forEach((d,k)=>d.classList.toggle('off',k!==i));
+ document.querySelectorAll('.dot').forEach((d,k)=>d.setAttribute('aria-current',k===i));
+ sceneSets.forEach((g,k)=>g.classList.toggle('off',k!==i));
+ $('#tag').textContent=`No. ${F[i].no} · ${F[i].p.name}`;
+ root.style.setProperty('--fg',F[i].fg);
+ if(!api)$('#fb').innerHTML=jar(F[i].p,1).replace(/^<svg[^>]*>|<\/svg>$/g,'');
+};
+const go=(i,dir)=>{i=(i+N)%N;if(i===idx)return;dir=dir||(i>idx?1:-1);idx=i;rotT+=dir*Math.PI*2;pop=1;setUI(i)};
+$('#prev').onclick=()=>go(idx-1,-1);
+$('#next').onclick=()=>go(idx+1,1);
+$('#side').addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i)});
+const setMode=g=>{grown=g;$('#mGrown').setAttribute('aria-pressed',g);$('#mShip').setAttribute('aria-pressed',!g);pop=.6};
+$('#mGrown').onclick=()=>setMode(true);$('#mShip').onclick=()=>setMode(false);
+addEventListener('keydown',e=>{if(document.activeElement&&/INPUT|DIALOG/.test(document.activeElement.tagName))return;const r=stage.getBoundingClientRect();if(r.bottom<innerHeight*.5||r.top>innerHeight*.5)return;if(e.key==='ArrowRight')go(idx+1,1);if(e.key==='ArrowLeft')go(idx-1,-1)});
+addEventListener('pointermove',e=>{tmx=e.clientX/innerWidth*2-1;tmy=e.clientY/innerHeight*2-1});
+cv.addEventListener('pointerdown',e=>{down=e.clientX;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(down!==null){dragV=(e.clientX-down)*.012;drag+=dragV;down=e.clientX}});
+const up=()=>{down=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const nav=$('#nav');
+
+setUI(0);
+let last=performance.now();
+let onHome=true;
+const frame=t=>{
+ const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(!onHome){requestAnimationFrame(frame);return}
+ const k=reduce?1:1-Math.pow(.02,dt);
+ const tg=hex(F[idx].bg);bgc=bgc.map((v,j)=>v+(tg[j]-v)*k);
+ const bg='#'+bgc.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');document.body.style.backgroundColor=bg;root.style.setProperty('--bg',bg);
+ wts=wts.map((w,i)=>w+((i===idx?1:0)-w)*k);
+ rot+=(rotT-rot)*(reduce?1:1-Math.pow(.08,dt));pop*=Math.pow(.05,dt);
+ mx+=(tmx-mx)*.06;my+=(tmy-my)*.06;
+ if(down===null){dragV*=.94;drag+=dragV}
+ if(!reduce)spin+=dt*.25;
+ drawFx(wts,idx,dt);
+ if(api)api.render(rot+spin+drag,mx,my,idx,pop,grown);
+ requestAnimationFrame(frame)};
+requestAnimationFrame(frame);
+
+/* ---------- bag (jars + goods + free gifts) ---------- */
+const GOODS={tote:{name:'Canvas tote',price:18,img:'m-tote',w:648,h:951,note:'Heavy cotton canvas with SeedFrog on the front. Fits four jars upright.'},
+ mug:{name:'SeedFrog mug',price:16,img:'m-mug',w:723,h:674,note:'A big ceramic mug for the morning watering round.'},
+ stickers:{name:'Sticker sheet',price:6,img:'m-stickers',w:720,h:996,note:'Six SeedFrog moods, for notebooks, pots and laptops.'},
+ plush:{name:'SeedFrog plush',price:28,img:'m-plush',w:773,h:780,note:'A soft SeedFrog in his field hat, about 25 cm tall.'}};
+const GIFTS=[{at:50,key:'tote',label:'Free canvas tote'},{at:100,key:'mug',label:'Free SeedFrog mug'}];
+let jars=null,goods={};
+try{const s=JSON.parse(localStorage.getItem('sf-bag')||'null');if(s&&Array.isArray(s.jars)){jars=s.jars.filter(v=>Number.isInteger(v)&&A[v]);Object.keys(GOODS).forEach(k=>{const n=s.goods&&s.goods[k]|0;if(n>0)goods[k]=Math.min(9,n)})}}catch(e){}
+if(!jars)jars=[F[0].p.id,F[1].p.id];
+const box={get length(){return jars.length},includes:v=>jars.includes(v)};
+const cart=$('#cart'),toastEl=$('#toast');let tT=0;
+const openCart=()=>{if(cart.showModal&&!cart.open)cart.showModal();else cart.setAttribute('open','')};
+const toast=(t,btn)=>{toastEl.innerHTML='<img src="img/f-sprout.webp" alt="" width="332" height="360">';const sp=document.createElement('span');sp.textContent=t;toastEl.append(sp);if(btn){const b=document.createElement('button');b.textContent='View bag';b.onclick=()=>{toastEl.classList.remove('on');openCart()};toastEl.append(b)}toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),3400)};
+const money=v=>'$'+v.toFixed(2);
+const sums=()=>{const n=jars.length,sets=Math.floor(n/MAX),jarSub=n*UNIT,disc=sets*MAX*UNIT*.15,gSub=Object.entries(goods).reduce((t,[k,q])=>t+GOODS[k].price*q,0),total=jarSub-disc+gSub;return{n,sets,jarSub,disc,gSub,total,gifts:GIFTS.filter(g=>total>=g.at),next:GIFTS.find(g=>total<g.at)}};
+const nextLine=x=>x.next?`Add ${money(x.next.at-x.total)} more for a free ${x.next.label.slice(5)}.`:'Both free gifts are in your bag.';
+const bump=()=>{const c=$('#cartBtn');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')};
+const toggle=id=>{const k=jars.indexOf(id),inCart=cart.open;if(k>=0){jars.splice(k,1);renderBox();if(!inCart)toast(A[id].name+' removed from your bag')}else{jars.push(id);renderBox();bump();if(!inCart)toast(A[id].name+' added. '+nextLine(sums()),true)}};
+const addGood=(k,d)=>{const q=(goods[k]||0)+d;if(q<=0)delete goods[k];else goods[k]=Math.min(9,q);renderBox();if(d>0){bump();if(!cart.open)toast(GOODS[k].name+' added. '+nextLine(sums()),true)}};
+const flash=t=>{$('#msg').textContent=t};
+const syncButtons=()=>{document.querySelectorAll('[data-add]').forEach(b=>{delete b.dataset.confirm;clearTimeout(b._ct);const on=jars.includes(+b.dataset.add);b.setAttribute('aria-pressed',on);b.textContent=on?(b.classList.contains('mini')?'Added ✓':'In your bag ✓'):(b.classList.contains('mini')?'Add':'Add to bag')});document.querySelectorAll('[data-good]').forEach(b=>{const q=goods[b.dataset.good]||0;b.textContent=q?`In bag · ${q}`:'Add to bag';b.title=q?'Add one more':''})};
+const renderBox=()=>{const x=sums(),slots=Math.max(MAX,Math.ceil(Math.max(x.n,1)/MAX)*MAX);
+ $('#crate').innerHTML=Array.from({length:slots},(_,k)=>{const p=A[jars[k]];return p?`<div class="slot on" style="--tint:${TINT[p.region]}">${jar(p)}</div>`:`<div class="slot">Empty jar</div>`}).join('');
+ const gl=Object.entries(goods).map(([k,q])=>{const g=GOODS[k];return`<div class="li"><img class="lim" src="img/${g.img}.webp" alt="" width="${g.w}" height="${g.h}"><div><span>${esc(g.name)}</span><em>${money(g.price)} each</em></div><div class="qty"><button class="rm" data-gq="${k}" data-d="-1" aria-label="One fewer ${esc(g.name)}">−</button><output>${q}</output><button class="rm" data-gq="${k}" data-d="1" aria-label="One more ${esc(g.name)}">+</button></div></div>`}).join('');
+ const gf=x.gifts.map(g=>`<div class="li gift-li"><img class="lim" src="img/${GOODS[g.key].img}.webp" alt="" width="${GOODS[g.key].w}" height="${GOODS[g.key].h}"><div><span>${g.label}</span><em>Gift for spending over $${g.at}</em></div><b>Free</b></div>`).join('');
+ const jl=jars.map(id=>{const p=A[id];return`<div class="li"><div><span>${esc(p.name)}</span><em>${esc(p.place)}, ${esc(p.country)} · ${money(UNIT)}</em></div><button class="rm" data-rm="${id}" aria-label="Remove ${esc(p.name)}">×</button></div>`}).join('');
+ $('#list').innerHTML=(jl||gl||gf)?jl+gl+gf:'<div class="empty" style="padding:8px 0"><img src="img/f-rest.webp" alt="SeedFrog napping on a leaf" width="502" height="360" style="width:90px"><p>Your bag is empty. SeedFrog is resting until you pick a plant from the atlas.</p></div>';
+ const items=x.n+Object.values(goods).reduce((a,b)=>a+b,0);
+ $('#cnt').textContent=x.n;$('#navCount').textContent=items;$('#cartBtn').setAttribute('aria-label',`Open your bag, ${items} ${items===1?'item':'items'}`);
+ $('#subs').innerHTML=`<div><span>Jars (${x.n})</span><span>${money(x.jarSub)}</span></div>${x.disc?`<div><span>Sets of four, 15% off (${x.sets})</span><span>−${money(x.disc)}</span></div>`:''}${x.gSub?`<div><span>SeedFrog goods</span><span>${money(x.gSub)}</span></div>`:''}${x.gifts.length?`<div><span>Free gifts (${x.gifts.length})</span><span>$0.00</span></div>`:''}`;
+ $('#total').textContent=money(x.total);
+ const tgt=x.next?x.next.at:100;$('#progBar').style.width=Math.min(100,x.total/tgt*100)+'%';
+ $('#giftNote').textContent=nextLine(x);
+ $('#buy').disabled=!items;
+ flash(x.n%MAX&&x.n>0?`Add ${MAX-x.n%MAX} more jar${MAX-x.n%MAX>1?'s':''} to complete a set of four and save 15%.`:'');
+ syncButtons();
+ try{localStorage.setItem('sf-bag',JSON.stringify({jars,goods}))}catch(e){}
+};
+$('#goodsGrid').innerHTML=Object.entries(GOODS).map(([k,g])=>`<article class="gd">${k==='tote'||k==='mug'?'<span class="gtag">Free gift tier</span>':''}<img src="img/${g.img}.webp" alt="${esc(g.name)}" width="${g.w}" height="${g.h}" loading="lazy"><h3>${esc(g.name)}</h3><p>${esc(g.note)}</p><div class="bot"><b>${money(g.price)}</b><button class="mini" data-good="${k}">Add to bag</button></div></article>`).join('');
+document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const id=+a.dataset.add;if(jars.includes(id)&&!a.dataset.confirm){a.dataset.confirm='1';a.textContent=a.classList.contains('mini')?'Remove':'Remove from bag';clearTimeout(a._ct);a._ct=setTimeout(syncButtons,3000);const off=()=>{a.removeEventListener('mouseleave',off);a.removeEventListener('blur',off);if(a.dataset.confirm)syncButtons()};a.addEventListener('mouseleave',off);a.addEventListener('blur',off);return}toggle(id);return}const r=e.target.closest('[data-rm]');if(r){toggle(+r.dataset.rm);return}const g=e.target.closest('[data-good]');if(g){addGood(g.dataset.good,1);return}const q=e.target.closest('[data-gq]');if(q)addGood(q.dataset.gq,+q.dataset.d)});
+$('#reset').onclick=()=>{jars=[];goods={};renderBox()};
+$('#auto').onclick=()=>{const pool=A.map(p=>p.id).filter(v=>!jars.includes(v));for(let k=0;k<MAX&&pool.length;k++)jars.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);renderBox()};
+$('#buy').onclick=()=>flash('This is a demo page, so nothing was ordered.');
+$('#cartBtn').onclick=openCart;$('#cartX').onclick=()=>cart.close();cart.addEventListener('click',e=>{if(e.target===cart)cart.close()});
+
+/* ---------- atlas ---------- */
+let reg='All',q='';
+const counts=Object.fromEntries(REG.map(r=>[r,A.filter(p=>p.region===r).length]));
+$('#chips').innerHTML=['All',...REG].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${r==='All'}"><img src="img/${r==='All'?'i-plant.png':'r-'+BADGE[r]+'.webp'}" alt="" width="32" height="32">${r}<small>${r==='All'?A.length:counts[r]}</small></button>`).join('');
+const renderGrid=()=>{
+ const t=q.trim().toLowerCase();
+ const list=A.filter(p=>(reg==='All'||p.region===reg)&&(!t||(p.name+' '+p.latin+' '+p.country+' '+p.place).toLowerCase().includes(t)));
+ $('#shown').textContent=`Showing ${list.length} of ${A.length} plants`;
+ $('#grid').innerHTML=list.length?list.map(p=>`<article class="pc" style="--tint:${TINT[p.region]}"><button class="pic" data-open="${p.id}" aria-label="About ${esc(p.name)}">${jar(p)}</button><div class="in"><h3>${esc(p.name)}</h3><div class="lat">${esc(p.latin)}</div><div class="pl">${esc(p.place==='Nationwide'?p.country:p.place+', '+p.country)}</div><div class="bot"><span class="lvl">${esc(p.level)}</span><button class="mini" data-add="${p.id}" aria-pressed="false">Add</button></div></div></article>`).join(''):`<div class="empty"><img src="img/f-sleepy.webp" alt="SeedFrog dozing off" width="142" height="112"><p>SeedFrog searched everywhere, but no plants match “${esc(q)}”. Try a country name, like Japan or Peru.</p></div>`;
+ syncButtons();
+};
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;reg=b.dataset.r;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderGrid()});
+$('#q').addEventListener('input',e=>{q=e.target.value;renderGrid()});
+const shipNote=p=>{const live=/Cutting|Plantlet/.test(p.grows),bulb=/Bulb|Corm|Tuber|Rhizome/.test(p.grows);let t=live?'A rooted plug in damp moss, sealed in the jar. Sent Monday to Wednesday so it never sits over a weekend.':bulb?'A dormant '+p.grows.toLowerCase()+' in dry soil, sealed with wax.':'Seeds in a paper packet on dry substrate, sealed with wax.';if(p.type==='aquatic')t+=' Add water at home; nothing wet goes in the mail.';return t};
+const PETS={'Tulip':'Bulbs and leaves are toxic to cats and dogs if eaten.','Lily of the valley':'Every part is poisonous to people and pets.','Yellow flag iris':'Leaves and rhizome are toxic to pets and can irritate skin.','Cherry blossom':'Leaves and seed kernels are toxic to pets.','Plum blossom':'Leaves and seed kernels are toxic to pets.','Rhododendron':'Leaves and flowers are toxic to people and pets.','Lavender':'Mildly toxic to cats and dogs if they chew a lot of it.','Dahlia':'Can upset a pet\'s stomach or irritate skin.','Bluebonnet':'Seeds and pods are toxic if eaten.','Coffee':'Leaves and beans contain caffeine, which is toxic to pets.','Cacao':'Beans contain theobromine, which is toxic to dogs.','Frangipani':'Milky sap can irritate skin; wear gloves when pruning.','Blue agave':'Sap can irritate skin and the leaf tips are sharp.','Saguaro':'Spines are sharp; handle with tongs or thick gloves.'};
+const POLLEN=new Set(['Olive','Golden wattle','Cedar of Lebanon','Cork oak','Date palm']);
+let dlgFilm=null;
+const dlg=$('#dlg');
+$('#grid').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(!o)return;const p=A[+o.dataset.open];
+ $('#dlgBody').innerHTML=`<div class="dl"><div class="dfilm" id="dlgFilm"></div><div class="in"><span class="lvl" style="align-self:flex-start">${esc(p.region)}</span><h3 id="dlgName">${esc(p.name)}</h3><div style="font-style:italic">${esc(p.latin)}</div><p style="margin:6px 0">${esc(p.note)}</p><dl><dt>From</dt><dd>${esc(p.place==='Nationwide'?p.country:p.place+', '+p.country)}</dd><dt>Grows from</dt><dd>${esc(p.grows)}</dd><dt>Ships</dt><dd>${esc(shipNote(p))}</dd><dt>Difficulty</dt><dd>${esc(p.level)}</dd>${POLLEN.has(p.name)?'<dt>Pollen</dt><dd>A known hay-fever trigger once it flowers.</dd>':''}${PETS[p.name]?`<dt>Safety</dt><dd>${esc(PETS[p.name])}</dd>`:''}</dl><p class="fine">Flowering plants release pollen; if you have allergies, see <a href="#story">Allergies, pets and safety</a>.</p><div class="row2"><b class="disp" style="font-size:30px">$${UNIT}</b><button class="add" data-add="${p.id}" aria-pressed="false">Add to box</button></div></div></div>`;
+ dlgFilm=makeFilm($('#dlgFilm'));dlgFilm.load(p,false);
+ syncButtons();if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')});
+dlg.addEventListener('close',()=>{if(dlgFilm)dlgFilm.pause()});
+$('#dlgX').onclick=()=>dlg.close?dlg.close():dlg.removeAttribute('open');
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+/* ---------- pages ---------- */
+const VIEWS=['home','atlas','story'];
+const route=()=>{let v=location.hash.slice(1);if(!VIEWS.includes(v))v='home';
+ VIEWS.forEach(n=>{$('#'+n).hidden=n!==v});
+ document.querySelectorAll('[data-nav]').forEach(a=>a.setAttribute('aria-current',a.dataset.nav===v?'page':'false'));
+ onHome=v==='home';
+ if(!onHome){document.body.style.backgroundColor='#f8eedb';root.style.setProperty('--bg','#f8eedb');root.style.setProperty('--fg','#52643a');filmPause()}
+ else root.style.setProperty('--fg',F[idx].fg);
+ if(v!=='atlas'&&dlg.open)dlg.close();
+ scrollTo(0,0)};
+addEventListener('hashchange',route);
+
+/* shelves of jars on Home and Story */
+$('#shelf').innerHTML=['Cherry blossom','King protea','Baobab','Dahlia','Edelweiss','Golden wattle'].map(n=>jar(byName(n))).join('');
+
+
+/* ---------- film: seed to bloom ---------- */
+const CAPS=[
+ ['Day 1 · Arrives dry, seeds resting on soil','Week 1 · Mist the soil, set it in full sun','Week 3 · The first seedlings','Month 3 · Silver-green leaves fill out','Second summer · Purple spikes open'],
+ ['Day 1 · A dormant, pre-chilled bulb','Day 2 · Water once, keep it cool and bright','Week 1 · Shoots break the soil','Week 3 · Leaves unfold, the bud rises','Week 4–5 · The goblet opens'],
+ ['Day 1 · Seeds on dry desert sand','Week 1 · Mist lightly and keep warm','Week 2 · A tiny green bead appears','Year 1 · Ribs and the first spines','Decades on · Arms and white crown flowers'],
+ ['Day 1 · Nicked seeds on dry clay','Day 2 · Fill the jar with water at home','Week 1 · The seed uncurls','Week 4 · Round leaves reach the surface','Summer · Pink flowers rise above the water']];
+const CT=[0,.12,.3,.55,.8],SEG=12,TOTAL=SEG*N;
+const ez=(a,b,g)=>Math.min(1,Math.max(0,(g-a)/(b-a)));
+const growJar=(i,g)=>{const K='#52643a',G='#7a9466',p=F[i].p;let s='';
+ if(i===3){s+=`<rect x="20" y="94" width="60" height="14" rx="6" fill="#4a3a2e"/>`;const lv=ez(.12,.24,g);if(lv>0)s+=`<rect x="20" y="${94-lv*40}" width="60" height="${lv*40+6}" fill="#b9cfc8" opacity=".85"/>`}
+ else s+=`<rect x="20" y="88" width="60" height="20" rx="6" fill="${i===2?'#d6c3a2':'#6e5644'}"/>`+(i===2?`<ellipse cx="32" cy="89" rx="4" ry="2" fill="#b8a68a"/><ellipse cx="66" cy="90" rx="5" ry="2.4" fill="#e8ded0"/>`:'');
+ const soil=i===3?94:88;
+ if(i===0){[34,39,44,49,54,59,64].forEach((x,k)=>{const h=ez(.3,.85,g)*(30+((k*7)%5)*3);if(h<=0)return;const tx=x+(x-49)*.18*ez(.3,.85,g);s+=`<path d="M${x} ${soil} Q${(x+tx)/2} ${soil-h*.5} ${tx} ${soil-h}" stroke="${G}" stroke-width="1.6" fill="none"/>`;if(g>.3&&g<.6)s+=`<ellipse cx="${tx-2}" cy="${soil-h}" rx="2.2" ry="1.2" fill="#9caf95"/><ellipse cx="${tx+2}" cy="${soil-h}" rx="2.2" ry="1.2" fill="#9caf95"/>`;const sp=ez(.78,1,g);if(sp>0)s+=`<ellipse cx="${tx}" cy="${soil-h-4*sp}" rx="${2.4*sp+.6}" ry="${7*sp}" fill="${p.c}" stroke="${K}" stroke-width=".6"/>`});const lf=ez(.45,.8,g);if(lf>0)for(let k=0;k<6;k++)s+=`<ellipse cx="${40+k*4}" cy="${soil-4*lf}" rx="1.3" ry="${6*lf}" fill="#9caf95" transform="rotate(${(k-2.5)*14} ${40+k*4} ${soil})"/>`}
+ if(i===1){s+=`<ellipse cx="50" cy="${soil+2}" rx="8" ry="9" fill="#b98a5e" stroke="${K}" stroke-width=".8"/>`;const L=ez(.3,.7,g)*34,S=ez(.5,.85,g)*42;if(L>0)s+=`<path d="M50 ${soil} Q${38} ${soil-L*.6} ${41} ${soil-L} Q${46} ${soil-L*.5} 50 ${soil}Z" fill="${G}"/><path d="M50 ${soil} Q${62} ${soil-L*.55} ${60} ${soil-L*.9} Q${54} ${soil-L*.45} 50 ${soil}Z" fill="${G}"/>`;if(S>0)s+=`<path d="M50 ${soil} L50 ${soil-S}" stroke="${G}" stroke-width="2.4"/>`;const b=ez(.6,.8,g);if(b>0){const o=ez(.84,1,g),y=soil-S;s+=`<path d="M${50-6*b-o*3} ${y-11*b} Q${50-6*b} ${y} 50 ${y} Q${50+6*b} ${y} ${50+6*b+o*3} ${y-11*b} L${50+3*b} ${y-7*b} L50 ${y-12*b} L${50-3*b} ${y-7*b}Z" fill="${p.c}" stroke="${K}" stroke-width=".8"/>`}}
+ if(i===2){const gg=ez(.3,1,g);if(gg>0){const h=3+gg*44,w=4+ez(.3,.6,g)*8;s+=`<rect x="${50-w/2}" y="${soil-h}" width="${w}" height="${h}" rx="${w/2}" fill="#5e7a58" stroke="${K}" stroke-width=".8"/>`;if(w>7)for(let k=-1;k<=1;k++)s+=`<path d="M${50+k*w*.25} ${soil-h+4} V${soil-1}" stroke="#4a6346" stroke-width=".7"/>`;const a=ez(.82,.96,g);if(a>0)s+=`<path d="M${50-w/2} ${soil-h*.45} H${42-2*a} V${soil-h*.45-10*a}" stroke="#5e7a58" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${50+w/2} ${soil-h*.6} H${58+2*a} V${soil-h*.6-12*a}" stroke="#5e7a58" stroke-width="5" fill="none" stroke-linecap="round"/>`;if(g>.93)s+=`<circle cx="48" cy="${soil-h}" r="2.2" fill="#f4f0e0"/><circle cx="52" cy="${soil-h+1}" r="2" fill="#f4f0e0"/>`}}
+ if(i===3){const sp=ez(.3,.5,g),wl=94-ez(.12,.24,g)*40;if(sp>0)s+=`<path d="M50 94 Q46 ${94-sp*12} ${50+sp*4} ${94-sp*20}" stroke="${G}" stroke-width="1.4" fill="none"/>`;const pd=ez(.5,.72,g);if(pd>0)[[36,11],[63,10],[50,7]].forEach(([x,r])=>s+=`<ellipse cx="${x}" cy="${wl}" rx="${r*pd}" ry="${2.6*pd}" fill="${G}"/>`);const st=ez(.65,.85,g);if(st>0){const y=wl-14*st;s+=`<path d="M52 94 L52 ${y}" stroke="${G}" stroke-width="1.4"/>`;const o=ez(.84,1,g);[-40,-20,0,20,40].forEach(a=>s+=`<ellipse cx="52" cy="${y-5}" rx="${2.4+o*1.2}" ry="${5+o}" fill="${p.c}" stroke="${K}" stroke-width=".6" transform="rotate(${a*(.25+o*.75)} 52 ${y})"/>`)}}
+ if(g<.12)s+=`<g transform="rotate(14 60 76)"><rect x="54" y="${soil-22}" width="14" height="20" fill="#d4bc96" stroke="${K}" stroke-width=".8"/><rect x="54" y="${soil-22}" width="14" height="3" fill="#b89d74"/></g>`;
+ s+=overlay(p,F[i].no,g);
+ return s};
+const overlay=(p,no,g)=>{const K='#52643a';return `<rect x="18" y="22" width="64" height="88" rx="10" fill="rgba(255,255,255,.22)" stroke="${K}" stroke-width="1.2"/><path d="M25 30 V98" stroke="#fff" stroke-width="2.4" opacity=".75" stroke-linecap="round"/><path d="M75 34 V60" stroke="#fff" stroke-width="1.2" opacity=".5" stroke-linecap="round"/><rect x="24" y="12" width="52" height="12" rx="3" fill="${g<.1?'#8e3b2f':'#c2a07a'}" stroke="${K}" stroke-width="1.2"/><rect x="30" y="52" width="40" height="15" rx="2" fill="rgba(250,248,242,.8)" stroke="${K}" stroke-width=".5"/><text x="50" y="61.5" text-anchor="middle" font-family="Big Shoulders Display, sans-serif" font-weight="800" font-size="${p.name.length>13?4.6:6.5}" fill="${K}">${esc(p.name.toUpperCase())}</text><text x="50" y="65.4" text-anchor="middle" font-family="Work Sans, sans-serif" font-size="2.6" fill="${K}">No. ${no}</text>`};
+/* growth for any atlas plant, drawn by type */
+const growGen=(p,g)=>{const K='#52643a',G='#7a9466',c=p.c,t=p.type,aq=t==='aquatic',soil=aq?94:88,e=ez(.3,.85,g),f=ez(.82,1,g);let s='';
+ if(aq){s+=`<rect x="20" y="94" width="60" height="14" rx="6" fill="#4a3a2e"/>`;const lv=ez(.12,.24,g);if(lv>0)s+=`<rect x="20" y="${94-lv*40}" width="60" height="${lv*40+6}" fill="#b9cfc8" opacity=".85"/>`}
+ else s+=`<rect x="20" y="88" width="60" height="20" rx="6" fill="${t==='cactus'||t==='succulent'?'#d6c3a2':'#6e5644'}"/>`;
+ const fl=(x,y,r)=>[0,72,144,216,288].map(a=>`<circle cx="${x+Math.cos(a*Math.PI/180)*r*.6}" cy="${y+Math.sin(a*Math.PI/180)*r*.6}" r="${r*.55}" fill="${c}" stroke="${K}" stroke-width=".6"/>`).join('')+`<circle cx="${x}" cy="${y}" r="${r*.32}" fill="#e6c77a"/>`;
+ const dots=(n,cx,cy,rx,ry)=>{let o='',k=7+p.id*13;for(let i=0;i<n;i++){k=k*16807%2147483647;const a=k/2147483647*6.28;k=k*16807%2147483647;const d=k/2147483647;o+=`<circle cx="${cx+Math.cos(a)*rx*d}" cy="${cy+Math.sin(a)*ry*d}" r="${2.6*f}" fill="${c}" stroke="${K}" stroke-width=".5"/>`}return o};
+ if(/Bulb|Corm|Tuber|Rhizome/.test(p.grows)&&!aq)s+=`<ellipse cx="50" cy="${soil+2}" rx="7" ry="7.5" fill="#b98a5e" stroke="${K}" stroke-width=".6"/>`;
+ if(e>0){
+  if(t==='flower'||t==='bulb'){const h=e*40;s+=`<path d="M50 ${soil} L50 ${soil-h}" stroke="${G}" stroke-width="2"/><ellipse cx="${50-6*e}" cy="${soil-h*.35}" rx="${8*e}" ry="${3*e}" fill="${G}" transform="rotate(-28 50 ${soil-h*.35})"/><ellipse cx="${50+6*e}" cy="${soil-h*.5}" rx="${8*e}" ry="${3*e}" fill="${G}" transform="rotate(28 50 ${soil-h*.5})"/>`;if(f>0)s+=t==='bulb'?`<path d="M${50-6*f} ${soil-h-9*f} Q${50-6*f} ${soil-h+2} 50 ${soil-h+2} Q${50+6*f} ${soil-h+2} ${50+6*f} ${soil-h-9*f} L50 ${soil-h-4*f}Z" fill="${c}" stroke="${K}" stroke-width=".6"/>`:fl(50,soil-h-3,9*f)}
+  else if(t==='herb'){[40,50,60].forEach((x,i)=>{const h=e*(26+i%2*8);s+=`<path d="M${x} ${soil} L${x} ${soil-h}" stroke="${G}" stroke-width="1.6"/>`;for(let j=0;j<3;j++)if(h>8+j*9)s+=`<ellipse cx="${x-4}" cy="${soil-8-j*9}" rx="${4.5*e}" ry="${2.6*e}" fill="${c}"/><ellipse cx="${x+4}" cy="${soil-10-j*9}" rx="${4.5*e}" ry="${2.6*e}" fill="${c}"/>`})}
+  else if(t==='tree'){const h=e*30;s+=`<rect x="48.5" y="${soil-h}" width="3" height="${h}" fill="#6b4a33"/>`;const r=ez(.45,.9,g)*17;if(r>0)s+=`<circle cx="50" cy="${soil-h-r*.4}" r="${r}" fill="${G}"/><circle cx="${50-r*.7}" cy="${soil-h+r*.2}" r="${r*.55}" fill="${G}"/><circle cx="${50+r*.7}" cy="${soil-h+r*.2}" r="${r*.55}" fill="${G}"/>`+(f>0?dots(8,50,soil-h-r*.3,r,r*.8):'')}
+  else if(t==='shrub'){const r=e*13;s+=`<circle cx="${50-r*.8}" cy="${soil-r*.8}" r="${r*.8}" fill="${G}"/><circle cx="${50+r*.8}" cy="${soil-r*.8}" r="${r*.8}" fill="${G}"/><circle cx="50" cy="${soil-r*1.4}" r="${r}" fill="${G}"/>`+(f>0?dots(6,50,soil-r*1.1,r*1.4,r*.8):'')}
+  else if(t==='cactus'){const h=3+e*40,w=4+ez(.3,.6,g)*8;s+=`<rect x="${50-w/2}" y="${soil-h}" width="${w}" height="${h}" rx="${w/2}" fill="#5e7a58" stroke="${K}" stroke-width=".7"/>`;if(f>0)s+=`<circle cx="50" cy="${soil-h}" r="${2.6*f}" fill="${c}" stroke="${K}" stroke-width=".5"/>`}
+  else if(t==='succulent'){[-60,-35,-12,12,35,60].forEach(a=>{s+=`<path d="M50 ${soil} Q${50+a*.25*e} ${soil-18*e} ${50+a*.55*e} ${soil-30*e+Math.abs(a)*.25*e} Q${50+a*.15*e} ${soil-12*e} 50 ${soil}Z" fill="${c}" stroke="${K}" stroke-width=".6"/>`})}
+  else if(aq){const wl=94-ez(.12,.24,g)*40,pd=ez(.45,.7,g);if(p.name==='Papyrus'){for(let k=-2;k<=2;k++){const h=e*48,x=50+k*4;s+=`<path d="M50 94 L${x} ${94-h}" stroke="${G}" stroke-width="1.2"/>`;if(f>0)for(let j=-3;j<=3;j++)s+=`<path d="M${x} ${94-h} l${j*2.2*f} ${-4*f}" stroke="${G}" stroke-width=".7"/>`}}else{if(pd>0)[[36,11],[63,10]].forEach(([x,r])=>s+=`<ellipse cx="${x}" cy="${wl}" rx="${r*pd}" ry="${2.6*pd}" fill="${G}"/>`);if(f>0)[-40,-20,0,20,40].forEach(a=>s+=`<ellipse cx="50" cy="${wl-5}" rx="${2.6}" ry="${5*f}" fill="${c}" stroke="${K}" stroke-width=".5" transform="rotate(${a} 50 ${wl})"/>`)}}
+ }
+ if(g<.12)s+=`<g transform="rotate(14 60 76)"><rect x="54" y="${soil-22}" width="14" height="20" fill="#d4bc96" stroke="${K}" stroke-width=".8"/><rect x="54" y="${soil-22}" width="14" height="3" fill="#b89d74"/></g>`;
+ return s+overlay(p,String(p.id+1).padStart(2,'0'),g)};
+const growAny=(p,g)=>{const fi=F.findIndex(f=>f.p===p);return fi>=0?growJar(fi,g):growGen(p,g)};
+const capsFor=p=>{const fi=F.findIndex(f=>f.p===p);if(fi>=0)return CAPS[fi];
+ const live=/Cutting|Plantlet/.test(p.grows),bulb=/Bulb|Corm|Tuber|Rhizome/.test(p.grows),aq=p.type==='aquatic',t=p.type;
+ return [live?'Day 1 · A rooted plug in damp moss':bulb?'Day 1 · A dormant '+p.grows.toLowerCase()+' in dry soil':'Day 1 · Arrives dry, seeds on soil',
+  aq?'Day 2 · Fill the jar with water at home':live?'Day 1 · Unseal it and give it light':bulb?'Day 2 · Water once to wake it':'Day 2 · Water as the growing card says',
+  live?'Week 2 · New roots take hold':'Week 2 · The first green',t==='tree'?'Month 3 · A woody little stem':'Month 2 · Leaves fill the jar',
+  t==='tree'?'Years on · Ready for a bigger pot outdoors':t==='cactus'||t==='succulent'?'Seasons on · Slow, steady and sculptural':t==='herb'?'Month 3 · Ready to pick a few leaves':'In season · First flowers']};
+const sceneStr=scenes.map(fn=>fn());
+const sill=`<rect width="1600" height="900" fill="#ece6db"/><rect x="420" y="40" width="760" height="642" fill="#dfe8ea"/><rect x="420" y="40" width="760" height="642" fill="none" stroke="#cbbfac" stroke-width="22"/><path d="M800 40 V682 M420 360 H1180" stroke="#cbbfac" stroke-width="12"/><circle cx="1010" cy="200" r="56" fill="#f6efe0"/><path d="M431 600 Q620 540 800 590 T1169 570 V671 H431Z" fill="#c9d3c0"/><rect x="300" y="682" width="1000" height="26" fill="#c9a77d"/><rect x="300" y="708" width="1000" height="18" fill="#b08e66"/><ellipse cx="800" cy="684" rx="200" ry="8" fill="#52643a" opacity=".08"/>`;
+const ownMap={};
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const makeFilm=host=>{
+ host.innerHTML=`<div class="player"><div class="screen"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img"><rect class="fbg" width="1600" height="900"/><g class="fsc"></g><g class="fjar" transform="translate(800 110) scale(5.3) translate(-50 0)"></g></svg><video controls playsinline></video><div class="cap"><img alt="" width="220" height="180"><span></span></div><button class="bigplay" aria-label="Play the film">▶</button></div><div class="bar"><button class="pp" aria-label="Play">▶</button><input type="range" min="0" max="1000" value="0" aria-label="Film position"><span class="ft">0:00 / 0:00</span></div></div>`;
+ const el=host.firstChild,q=x=>el.querySelector(x),svg=q('svg'),bg=q('.fbg'),sc=q('.fsc'),jr=q('.fjar'),cap=q('.cap span'),capImg=q('.cap img'),pp=q('.pp'),rg=q('input'),ft=q('.ft'),vid=q('video');
+ let p=null,dur=15,t=0,playing=false,last=0,caps=[],lastCap='';
+ const draw=()=>{const g=Math.min(1,t/(dur-1.5));jr.innerHTML=growAny(p,g);let ci=0;CT.forEach((x,k)=>{if(g>=x)ci=k});if(caps[ci]!==lastCap){lastCap=caps[ci];cap.textContent=lastCap;capImg.src='img/f-'+['pack','water','observe','notes','share'][ci]+'.webp'}rg.value=Math.round(t/dur*1000);ft.textContent=fmt(t)+' / '+fmt(dur)};
+ const tick=n=>{if(!playing)return;const dt=Math.min(.1,(n-last)/1000);last=n;t+=dt;if(t>=dur){t=dur;pause()}draw();if(playing)requestAnimationFrame(tick)};
+ const play=()=>{if(el.classList.contains('own')){vid.play().catch(()=>{});return}if(t>=dur-.01)t=0;playing=true;el.classList.add('playing');pp.textContent='❚❚';pp.setAttribute('aria-label','Pause');last=performance.now();requestAnimationFrame(tick)};
+ function pause(){playing=false;el.classList.remove('playing');pp.textContent='▶';pp.setAttribute('aria-label','Play');try{if(!vid.paused)vid.pause()}catch(e){}}
+ const load=(np,auto)=>{pause();p=np;t=0;lastCap='';const fi=F.findIndex(f=>f.p===p);dur=fi>=0?20:15;caps=capsFor(p);
+  bg.setAttribute('fill',fi>=0?F[fi].bg:'#ece6db');sc.innerHTML=fi>=0?sceneStr[fi]:sill;svg.setAttribute('aria-label','Film: '+p.name+' growing in its jar');
+  const own=ownMap[p.id];el.classList.toggle('own',!!own);try{if(own)vid.src=own;else{vid.removeAttribute('src');vid.load()}}catch(e){}
+  draw();if(auto)play()};
+ pp.onclick=()=>playing?pause():play();q('.bigplay').onclick=play;
+ rg.addEventListener('input',()=>{t=rg.value/1000*dur;draw()});
+ return{el,load,play,pause,get plant(){return p}}};
+
+const homeFilm=makeFilm($('#homeFilm')),plist=$('#plist');
+function filmPause(){homeFilm.pause()}
+plist.innerHTML=F.map((f,i)=>`<button class="pi" data-f="${i}" aria-current="${!i}"><span class="th" style="background:${f.bg}">${jar(f.p)}</span><span><b>${esc(f.p.name)}</b><em>${esc(f.p.place)}, ${esc(f.p.country)}</em><small>0:20 film</small></span></button>`).join('');
+const pick=(i,auto)=>{homeFilm.load(F[i].p,auto);plist.querySelectorAll('.pi').forEach((b,k)=>b.setAttribute('aria-current',k===i));$('#backFilm').hidden=!ownMap[F[i].p.id]};
+plist.addEventListener('click',e=>{const b=e.target.closest('.pi');if(b)pick(+b.dataset.f,true)});
+pick(0,false);
+document.addEventListener('click',e=>{const w=e.target.closest('[data-watch]');if(!w)return;pick(+w.dataset.watch,true);$('#filmSec').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+let autoplayed=false;
+if('IntersectionObserver' in window&&!reduce){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!autoplayed&&onHome){autoplayed=true;homeFilm.play()}else if(!e.isIntersecting)homeFilm.pause()})},{threshold:.5});io.observe(homeFilm.el)}
+$('#vidFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const p=homeFilm.plant;if(ownMap[p.id])URL.revokeObjectURL(ownMap[p.id]);ownMap[p.id]=URL.createObjectURL(f);homeFilm.load(p,true);$('#backFilm').hidden=false;e.target.value=''});
+$('#backFilm').onclick=()=>{const p=homeFilm.plant;URL.revokeObjectURL(ownMap[p.id]);delete ownMap[p.id];homeFilm.load(p,false);$('#backFilm').hidden=true};
+
+/* suggestion form (no server: confirms on the page only) */
+$('#suggest').addEventListener('submit',e=>{e.preventDefault();const n=$('#sgName').value.trim();if(!n)return;$('#sgMsg').textContent='SeedFrog added '+n+' to the search list. This is a demo page, so the suggestion stays here and is not sent.';e.target.reset()});
+$('#safeLink').addEventListener('click',()=>cart.close());
+
+/* ---------- regions bar ---------- */
+const mxc=Math.max(...REG.map(r=>counts[r]));
+$('#regions').innerHTML=REG.map(r=>`<div class="rg"><span class="rn"><img src="img/r-${BADGE[r]}.webp" alt="" width="40" height="40">${r}</span><span class="rbar"><i style="width:${counts[r]/mxc*100}%"></i></span><b>${counts[r]}</b></div>`).join('');
+
+renderGrid();renderBox();route();
+}
+</script>
+</body>
+</html>
